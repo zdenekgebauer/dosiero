@@ -1,0 +1,28 @@
+body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(8em, 25%) 1fr;
+    grid-template-areas: "header header" "folders files" "footer footer";
+    position: relative;
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--text-color);
+    font-family: system-ui;
+}
+
+.dialog__overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.dialog {
+    position: relative;
+    width: 50%;
+    height: 50%;
+}

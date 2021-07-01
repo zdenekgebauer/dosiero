@@ -1,0 +1,35 @@
+{
+  "name": "@zdenekgebauer/dosiero",
+  "version": "0.0.1",
+  "description": "file manager",
+  "author": "zdenek.gebauer@gmail.com",
+  "main": "dosiero.cjs.js",
+  "module": "dosiero.esm.js",
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^19.0.0",
+    "@rollup/plugin-node-resolve": "^13.0.0",
+    "@rollup/plugin-typescript": "^8.2.1",
+    "@types/jest": "^26.0.23",
+    "fast-glob": "^3.2.5",
+    "jest": "^27.0.4",
+    "postcss": "^8.3.1",
+    "postcss-import": "^14.0.2",
+    "postcss-inline-svg": "^5.0.0",
+    "rollup": "^2.51.1",
+    "rollup-plugin-livereload": "^2.0.0",
+    "rollup-plugin-postcss": "^4.0.0",
+    "rollup-plugin-serve": "^1.1.0",
+    "rollup-plugin-terser": "^7.0.2",
+    "ts-jest": "^27.0.3",
+    "typescript": "^4.1.3"
+  },
+  "scripts": {
+    "build": "rollup -c rollup.config.production.js",
+    "start": "rollup -c -w",
+    "test": "jest --config jest.config.js",
+    "coverage": "jest --config jest.config.js --coverage=true"
+  },
+  "files": [
+    "dist/"
+  ]
+}

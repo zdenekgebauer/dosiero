@@ -1,0 +1,57 @@
+.folders {
+    grid-area: folders;
+    overflow: auto;
+    background: var(--tree-background);
+    border-right: var(--border);
+}
+
+.folders ul {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+}
+
+.folders ul ul {
+    padding-left: 1.5em;
+}
+
+.folders .item {
+    width: 100%;
+    display: inline-block;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.folders .item:hover {
+    background: var(--tree-background-hover);
+}
+
+.folders li.active .item {
+    background-color: var(--tree-background-selected);
+}
+
+.folders li.active ul .item {
+    background-color: unset;
+    display: flex;
+    align-items: center;
+}
+
+.folders li.collapsed ul {
+    display: none;
+}
+
+.folders .bullet {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    transform: rotate(0deg);
+}
+
+.folders ul ul .name {
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: contain;
+    padding-left: 1.3em;
+    display: inline-block;
+    white-space: nowrap;
+}

@@ -1,0 +1,25 @@
+.folders {
+    border: 0;
+}
+.folders .bullet.has-children {
+    background-image: svg-load('../icons/mac/arrow.svg', 'fill=#000'); /* --text-color*/
+    transform: rotate(90deg);
+}
+
+.folders li.collapsed .bullet.has-children {
+    transform: rotate(0deg);
+}
+
+.folders ul ul .name {
+    background-image: svg-load('../icons/mac/folder.svg', 'fill=#000');
+}
+
+@media (prefers-color-scheme: dark) {
+    .folders .bullet.has-children {
+        background-image: svg-load('../icons/mac/arrow.svg', 'fill=#fff');
+    }
+
+    .folders ul ul .name {
+        background-image: svg-load('../icons/mac/folder.svg', 'fill=#fff');
+    }
+}

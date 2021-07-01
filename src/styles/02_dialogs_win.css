@@ -1,0 +1,7 @@
+.dialog__footer {
+    border-top: var(--border);
+}
+
+.dialog.copy li {
+    background-image: svg-load('../icons/win/folder.svg', 'fill=#000'); /* --text-color*/
+}

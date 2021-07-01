@@ -1,0 +1,71 @@
+:root {
+    color-scheme: light dark;
+
+    --background: #fff;
+    --text-color: #212121;
+
+    --space: .5em;
+    --space-small: .3em;
+
+    --border: 1px solid #DFE0E1;
+    --button-border-radius: 0.3em;
+
+    /* header */
+    --header-background: linear-gradient(#E6E6E6, #CFCFCF);
+    --header-search-background: #FAFAFA;
+    --header-button-background: inherit;
+    --header-button-background-hover: #CCE8FF;
+    --header-search-text-color: #000;
+
+    /* folders */
+    --tree-background: linear-gradient(#E6E6E6, #CFCFCF);
+    --tree-background-selected: #CCE8FF;
+    --tree-background-hover: inherit;
+
+    /* files */
+    --files-background-hover: #E5F3FF;
+    --files-background-selected: #C3C3C3;
+
+    /* footer */
+    --footer-background: #F5F6F7;
+
+    /* dialogs */
+    --dialog-overlay-background: rgba(0, 0, 0, 0.3);
+    --dialog-background: rgba(240, 240, 240, 1);
+    --dialog-text-color: #000;
+    --dialog-border-radius: .4em;
+    --dialog-header-background: rgba(255, 255, 255, 1);
+
+    --dialog-input-background: #fff;
+    --dialog-input-color: #000;
+    --dialog-input-border: 1px solid #000;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #1E1E1E;
+        --text-color: #fff;
+        /* header */
+        --header-background: linear-gradient(#424242, #353535);
+        --header-search-background: #6C6C6C;
+        --header-search-text-color: #fff;
+        --header-button-background: #6C6C6C;
+        --header-button-background-hover: #777777;
+
+        /* folders */
+        --tree-background: #323232;
+        --tree-background-selected: #777777;
+        --tree-background-hover: inherit;
+
+        --files-background-hover: #4D4D4D;
+        --files-background-selected: #777777;
+
+        /* footer */
+        --footer-background: linear-gradient(#424242, #343434);
+
+        /* dialogs */
+        --dialog-background: #323232;
+        --dialog-text-color: #fff;
+        --dialog-header-background: linear-gradient(#414141, #363636);
+    }
+}

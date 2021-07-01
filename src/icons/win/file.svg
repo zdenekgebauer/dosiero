@@ -1,0 +1,30 @@
+<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <filter color-interpolation-filters="sRGB" id="filter3256">
+   <feGaussianBlur stdDeviation="0.49938"/>
+  </filter>
+  <filter color-interpolation-filters="sRGB" height="5.236" x="-0.09399" y="-2.118" width="1.18799" id="filter3282">
+   <feGaussianBlur stdDeviation="7.02711"/>
+  </filter>
+  <linearGradient y2="1.23594" x2="-0.32136" y1="0.53426" x1="0.5544" id="linearGradient3040">
+   <stop offset="0" stop-color="#f2f2f2"/>
+   <stop offset="1" stop-color="#999"/>
+  </linearGradient>
+  <linearGradient y2="0.97657" x2="0.57989" y1="0.02051" x1="0.57989" id="linearGradient3044">
+   <stop offset="0" stop-color="#e6e6e6"/>
+   <stop offset="0.5" stop-color="#f4f4f4"/>
+   <stop offset="0.75" stop-color="#f4f4f4"/>
+   <stop offset="0.875" stop-color="#f4f4f4"/>
+   <stop offset="0.938" stop-color="#f4f4f4"/>
+   <stop offset="0.969" stop-color="#f4f4f4"/>
+   <stop offset="1" stop-color="#e6e6e6"/>
+  </linearGradient>
+ </defs>
+ <metadata>image/svg+xml</metadata>
+ <g>
+  <rect id="svg_1" fill="#1a1a1a" x="-39.5" y="134" width="179" filter="url(#filter3282)" height="7.96" ry="2.13" rx="4.93" transform="matrix(0.45740411,0,0,0.45740411,27.129794,27.129795)"/>
+  <path id="svg_2" d="m14.2,0c20.3,0.499 40.9,1.99 60.4,0.217l12.6,11.7c-0.39999,25 -3.2,49.4 -0.6,75.9c-39.2,2 -75.4,2.9 -73.6,-0.8c0.9,-48.1 0.8,-51.7 1.1,-86.9l0.1,-0.117z" fill="url(#linearGradient3044)"/>
+  <path id="svg_3" fill="#808080" filter="url(#filter3256)" d="m74.39197,0.85567l1.00128,17.2058c2.00258,-1.79006 5.10861,-5.19035 11.19808,-5.76251l-11.85198,-11.44329l-0.34738,0z"/>
+  <path id="svg_4" d="m74.3,0.274l1.6,15.726c2,-1.79 4.99,-3.32 11,-3.89l-12.6,-11.8l0,-0.036z" fill="url(#linearGradient3040)"/>
+ </g>
+</svg>

@@ -1,0 +1,8 @@
+# generally ignored files
+*.bak
+*.log
+
+/.idea/
+/coverage/
+/dist/
+/node_modules/

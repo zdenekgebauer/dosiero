@@ -1,0 +1,70 @@
+:root {
+    color-scheme: light dark;
+
+    --background: #fff;
+    --text-color: #000;
+
+    --space: .5em;
+    --space-small: .3em;
+
+    --border: 1px solid #DFE0E1;
+    --button-border-radius: 0;
+
+    /* header */
+    --header-background: #F5F6F7;
+    --header-search-background: #fff;
+    --header-button-background: inherit;
+    --header-button-background-hover: #CCE8FF;
+    --header-search-text-color: #000;
+
+    /* folders */
+    --tree-background: #fff;
+    --tree-background-selected: #CCE8FF;
+    --tree-background-hover: #E5F3FF;
+
+    /* files */
+    --files-background-hover: #E5F3FF;
+    --files-background-selected: #CCE8FF;
+
+    /* footer */
+    --footer-background: #F5F6F7;
+
+    /* dialogs */
+    --dialog-overlay-background: rgba(0, 0, 0, 0.7);
+    --dialog-background: rgba(240, 240, 240, 1);
+    --dialog-text-color: #000;
+    --dialog-border-radius: 0;
+    --dialog-header-background: rgba(255, 255, 255, 1);
+
+    --dialog-input-background: #fff;
+    --dialog-input-color: #000;
+    --dialog-input-border: 1px solid #000;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #202020;
+        --text-color: #fff;
+        --border: 1px solid #535353;
+
+        /* header */
+        --header-background: #202020;
+        --header-search-background: #191919;
+        --header-search-text-color: #fff;
+        --header-button-background: inherit;
+        --header-button-background-hover: #777777;
+
+        /* folders */
+        --tree-background: #191919;
+        --tree-background-selected: #777777;
+        --tree-background-hover: #4D4D4D;
+
+        --files-background-hover: #4D4D4D;
+        --files-background-selected: #777777;
+
+        /* footer */
+        --footer-background: #333333;
+
+        /* dialogs */
+    }
+}

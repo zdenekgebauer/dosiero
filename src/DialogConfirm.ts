@@ -1,0 +1,24 @@
+import {Dosiero} from "./Dosiero";
+import Dialog from "./Dialog";
+
+export default class DialogConfirm extends Dialog {
+
+    constructor(app: Dosiero, messages: Array<string>, buttons: Array<HTMLButtonElement> = []) {
+        super(app);
+        this.dialog.classList.add('confirm');
+        this.header.innerText = this.app.translate('headerMessage')
+
+        for (let message of messages) {
+            const holder = document.createElement('p');
+            holder.innerHTML = message.toString();
+            this.panelBody.appendChild(holder);
+        }
+
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                this.close();
+            })
+            this.panelFooter.appendChild(button);
+        })
+    }
+}

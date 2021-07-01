@@ -1,0 +1,151 @@
+.dialog__overlay {
+    background: var(--dialog-overlay-background);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.dialog {
+    display: grid;
+    grid-template-rows: 2em auto 3em;
+    grid-template-areas: "header" "body" "footer";
+    z-index: 2;
+    color: var(--dialog-text-color);
+}
+
+.dialog__header {
+    grid-area: header;
+    display: flex;
+    padding-left: var(--space);
+    align-items: center;
+    background: var(--dialog-header-background);
+    border-bottom: var(--border);
+}
+
+.dialog__body {
+    grid-area: body;
+    background: var(--dialog-background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dialog input {
+    background: var(--dialog-input-background);
+    color: var(--dialog-input-color);
+    border: var(--dialog-input-border);
+}
+
+.dialog button {
+    color: inherit;
+    background-color: inherit;
+    border: var(--border);
+    cursor: pointer;
+}
+
+.dialog__footer {
+    grid-area: footer;
+    display: flex;
+    justify-content: flex-end;
+    background: var(--dialog-background);
+    border: var(--border);
+}
+
+.dialog__footer button {
+    margin: var(--space);
+}
+
+.dialog.mkdir, .dialog.rename, .dialog.confirm {
+    width: 30%;
+}
+
+.dialog.mkdir input, .dialog.rename input {
+    margin-left: var(--space-small);
+}
+
+.dialog.copy {
+    height: 95%;
+}
+
+.dialog.copy .dialog__body {
+    overflow: auto;
+    justify-content: flex-start;
+}
+
+.dialog.copy ul {
+    list-style-type: none;
+    padding: 0;
+    width: 100%;
+    margin: var(--space);
+}
+
+.dialog.copy li {
+    background-image: svg-load('../icons/win/folder.svg', 'fill=#000'); /* --text-color*/
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: contain;
+    padding-left: 1em;
+}
+
+.dialog.copy li.selected {
+    background-color: var(--files-background-selected);
+}
+
+.dialog.upload {
+    width: 70%;
+    height: 95%;
+}
+
+.dialog.upload .dialog__body {
+    overflow: auto;
+    align-items: start;
+}
+
+.dialog.upload .dialog__body table {
+    table-layout: fixed;
+    border-collapse: collapse;
+    width: 100%;
+    color: var(--dialog-text-color);
+    border: var(--border);
+    margin: var(--space);
+}
+
+.dialog.upload td {
+    white-space: nowrap;
+}
+
+.dialog.upload td.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dialog.upload td.size {
+    width: 5em;
+    text-align: right;
+}
+
+.dialog.upload td.progress {
+    width: 7em;
+    text-align: center;
+    position: relative;
+}
+
+.dialog.upload td.progress .graph {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    display: inline-block;
+    background-color: var(--files-background-selected);
+}
+
+.dialog.upload td.progress .progress {
+    z-index: 2;
+    position: relative;
+}
+
+.dialog.upload td.result {
+    width: 4em;
+    text-align: right;
+}

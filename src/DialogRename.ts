@@ -1,0 +1,50 @@
+import Dialog from "./Dialog";
+import {Dosiero} from "./Dosiero";
+import {Events} from "./Events";
+
+export default class DialogRename extends Dialog {
+
+    constructor(app: Dosiero) {
+        super(app);
+        this.dialog.classList.add('rename');
+
+        const file = this.app.selectedFiles[0],
+            label: HTMLLabelElement = document.createElement('label'),
+            input: HTMLInputElement = document.createElement('input'),
+            button = document.createElement('button');
+        this.header.innerText = this.app.translate('headerRename');
+        label.innerText = this.app.translate('labelName');
+        input.type = 'text';
+        input.value = file.name;
+        input.addEventListener('keyup', () => {
+            const newName = input.value.trim();
+            button.disabled = (newName === '' || newName === file.name);
+        });
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/[/\\?%*:|"\'`<>&#]/g, '');
+        });
+
+        button.type = 'submit';
+        button.innerText = this.app.translate('buttonRename');
+        button.disabled = true;
+        button.addEventListener('click', () => {
+            const newName = input.value.trim();
+            if (newName !== '' && newName !== file.name) {
+                this.app.document.dispatchEvent(new CustomEvent(Events.RENAME, {
+                    detail: {
+                        old: file.name,
+                        new: newName
+                    }
+                }))
+            }
+            input.value = '';
+            this.close();
+        });
+
+        label.appendChild(input);
+        this.panelBody.appendChild(label);
+        this.panelFooter.insertBefore(button, this.buttonClose);
+        input.focus();
+    }
+}
+
