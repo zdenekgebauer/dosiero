@@ -3,6 +3,11 @@
   "version": "0.0.1",
   "description": "file manager",
   "author": "zdenek.gebauer@gmail.com",
+  "keywords": [
+    "file-manager",
+    "tinymce",
+    "ckeditor"
+  ],
   "main": "dosiero.cjs.js",
   "module": "dosiero.esm.js",
   "devDependencies": {
