@@ -146,7 +146,6 @@ export default class Connector {
                 reject();
             }
             xhr.open('POST', url, true);
-            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
             xhr.send(formData);
         });
     }
@@ -180,7 +179,6 @@ export default class Connector {
                 reject();
             }
             xhr.open('POST', url, true);
-            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
             xhr.send(formData);
         });
     }
@@ -224,7 +222,6 @@ export default class Connector {
                 reject();
             }
             xhr.open('POST', url, true);
-            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
             xhr.send(formData);
         });
     }
@@ -268,7 +265,6 @@ export default class Connector {
                 reject();
             }
             xhr.open('POST', url, true);
-            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
             xhr.send(formData);
         });
     }
