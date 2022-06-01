@@ -50,8 +50,7 @@ export default [
         output: [
             {file: 'dist/themes/default.css'}
         ]
-    }
-    ,
+    },
     {
         input: 'src/styles/macos.css',
         plugins: [

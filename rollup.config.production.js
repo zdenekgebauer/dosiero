@@ -36,8 +36,7 @@ export default [
         output: [
             {file: 'dist/themes/default.min.css'}
         ]
-    }
-    ,
+    },
     {
         input: 'src/styles/macos.css',
         plugins: [

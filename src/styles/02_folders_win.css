@@ -1,5 +1,8 @@
 .folders .bullet.has-children {
-    background-image: svg-load('../icons/win/arrow.svg', 'fill=#000'); /* --text-color*/
+    background-image: svg-load('../icons/win/arrow.svg', 'fill=#000');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 70% 70%;
     transform: rotate(90deg);
 }
 
