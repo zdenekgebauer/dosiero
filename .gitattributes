@@ -1,7 +1,23 @@
+# files not needed in the published archive
 tests export-ignore
+docs export-ignore
+demo export-ignore
 .editorconfig export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
 .lando.yml export-ignore
 
+# normalize line endings: store LF in the repository, check out LF everywhere.
+# without this every editor touch produces a whole-file diff on Windows
+* text=auto eol=lf
+
 *.php text eol=lf
+
+# binary files must never be normalized
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

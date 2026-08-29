@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>Dosiero demo</title>
+</head>
+<body>
+<h1>Dosiero in iframe (ES module)</h1>
+<iframe id="iframe1" style="width:100%;max-width:900px;height:300px"></iframe>
+<script type="module">
+    import {Dosiero} from '../dist/dosiero.esm.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        new Dosiero({
+            // required options
+            mode: Dosiero.MODE_IFRAME,
+            endpoint: 'http://localhost:8000/demo/endpoint.php',
+            iframe: document.getElementById('iframe1'),
+            // optional
+            theme: '../dist/themes/default.css',
+            filesAs: 'list',
+            // translations: {
+            //      // "buttonUpload": "QQUpload file(s)",
+            //      // "buttonClose": "eeee",
+            // },
+
+
+        });
+    });
+
+</script>
+</body>
+</html>

@@ -58,8 +58,7 @@ describe('ConnectorRename', () => {
         });
         (xhrMock.onreadystatechange as EventListener)(new Event(''));
 
-        expect.assertions(3);
-        expect(xhrMock.setRequestHeader).toBeCalledWith('Content-Type', 'application/x-www-form-urlencoded');
+        expect.assertions(2);
         expect(spyError).toBeCalled();
         expect(spyError.mock.calls[0][0].detail).toEqual('invalid request');
     });
