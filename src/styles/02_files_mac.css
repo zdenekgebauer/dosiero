@@ -1,17 +1,17 @@
 .file__image.ico-folder img {
-    content: svg-load('../icons/mac/folder.svg', 'fill=#000');
+    content: svg-load("../icons/mac/folder.svg", "fill=#000");
 }
 
 .file__image.ico-file img {
-    content: svg-load('../icons/mac/file.svg', 'fill=#000');
+    content: svg-load("../icons/mac/file.svg", "fill=#000");
 }
 
 .files.list .file:nth-child(even) {
-    background: #F4F5F5
+    background: #f4f5f5;
 }
 
 @media (prefers-color-scheme: dark) {
     .files.list .file:nth-child(even) {
-        background: #292929
+        background: #292929;
     }
 }

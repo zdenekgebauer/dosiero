@@ -1,26 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-    <meta charset="utf-8"/>
-    <title>Dosiero demo</title>
-    <script src="../live.js"></script>
-</head>
-<body>
-<h1>Dosiero in iframe</h1>
-<iframe id="iframe1" style="width:100%;max-width:500px;height:300px"></iframe>
-<script src="../dist/dosiero.umd.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        let Dosiero = dosiero.Dosiero;
-        new Dosiero({
-            //minimal setup
-            mode: Dosiero.MODE_IFRAME,
-            iframe: document.getElementById('iframe1'),
-            //assetsUrl: 'https://dosiero.local/dist/',
-            endpoint: 'https://dosiero-test.local/',
-        });
-    });
-
-</script>
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <title>Dosiero demo</title>
+        <script src="../live.js"></script>
+    </head>
+    <body>
+        <h1>Dosiero in iframe</h1>
+        <iframe id="iframe1" style="width: 100%; max-width: 500px; height: 300px"></iframe>
+        <script src="../dist/dosiero.umd.js"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                let Dosiero = dosiero.Dosiero;
+                new Dosiero({
+                    //minimal setup
+                    mode: Dosiero.MODE_IFRAME,
+                    iframe: document.getElementById("iframe1"),
+                    //assetsUrl: 'https://dosiero.local/dist/',
+                    endpoint: "https://dosiero-test.local/",
+                });
+            });
+        </script>
+    </body>
 </html>

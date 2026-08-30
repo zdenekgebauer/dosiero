@@ -5,50 +5,50 @@ import Upload from "./Upload";
 import Utils from "./Utils";
 
 export default class DialogUpload extends Dialog {
-    readonly #uploads: Map<string, Upload> = new Map();
+    private readonly uploads: Map<string, Upload> = new Map();
 
     constructor(app: Dosiero, files: FileList) {
         super(app);
-        this.dialog.classList.add('upload');
+        this.dialog.classList.add("upload");
 
         this.app.document.addEventListener(Events.UPLOAD_PROGRESS, this);
         this.app.document.addEventListener(Events.UPLOAD_END, this);
         this.app.document.addEventListener(Events.UPLOAD_ABORT, this);
         this.app.document.addEventListener(Events.UPLOAD_ERROR, this);
 
-        this.header.innerText = this.app.translate('headerUpload');
+        this.header.innerText = this.app.translate("headerUpload");
 
-        const table = document.createElement('table');
-        const tbody = document.createElement('tbody');
+        const table = document.createElement("table");
+        const tbody = document.createElement("tbody");
 
-        this.#uploads.clear();
+        this.uploads.clear();
         for (let i = 0; i < files.length; i++) {
-            let upload = new Upload(files[i]),
-                tr = document.createElement('tr'),
-                tdName = document.createElement('td'),
-                tdSize = document.createElement('td'),
-                tdProgress = document.createElement('td'),
-                spanProgress = document.createElement('span'),
-                spanProgressGraph = document.createElement('span'),
-                tdResult = document.createElement('td'),
-                buttonAbort = document.createElement('button');
+            const upload = new Upload(files[i]),
+                tr = document.createElement("tr"),
+                tdName = document.createElement("td"),
+                tdSize = document.createElement("td"),
+                tdProgress = document.createElement("td"),
+                spanProgress = document.createElement("span"),
+                spanProgressGraph = document.createElement("span"),
+                tdResult = document.createElement("td"),
+                buttonAbort = document.createElement("button");
             tr.dataset.upload = upload.uploadId;
             tdName.innerText = files[i].name;
-            tdName.classList.add('name');
+            tdName.classList.add("name");
             tdSize.innerText = Utils.formatSize(files[i].size);
-            tdSize.classList.add('size');
-            tdProgress.dataset.col = 'progress';
-            tdProgress.classList.add('progress');
-            spanProgress.classList.add('progress')
-            spanProgressGraph.classList.add('graph')
+            tdSize.classList.add("size");
+            tdProgress.dataset.col = "progress";
+            tdProgress.classList.add("progress");
+            spanProgress.classList.add("progress");
+            spanProgressGraph.classList.add("graph");
             tdProgress.appendChild(spanProgressGraph);
             tdProgress.appendChild(spanProgress);
-            tdResult.dataset.col = 'result';
-            tdResult.classList.add('result');
-            buttonAbort.innerText = this.app.translate('buttonUploadAbort');
-            buttonAbort.addEventListener('click', () => {
+            tdResult.dataset.col = "result";
+            tdResult.classList.add("result");
+            buttonAbort.innerText = this.app.translate("buttonUploadAbort");
+            buttonAbort.addEventListener("click", () => {
                 this.app.document.dispatchEvent(new CustomEvent(Events.UPLOAD_ABORT, {detail: {upload: upload}}));
-                buttonAbort.closest('td')!.innerText = this.app.translate('txtUploadAborted');
+                buttonAbort.closest("td")!.innerText = this.app.translate("txtUploadAborted");
             });
             tdResult.appendChild(buttonAbort);
             tr.appendChild(tdName);
@@ -56,48 +56,55 @@ export default class DialogUpload extends Dialog {
             tr.appendChild(tdProgress);
             tr.appendChild(tdResult);
             tbody.appendChild(tr);
-            this.#uploads.set(upload.uploadId, upload);
+            this.uploads.set(upload.uploadId, upload);
         }
         table.appendChild(tbody);
 
         this.panelBody.appendChild(table);
-        this.buttonClose.innerText = this.app.translate('buttonUploadAbortAll');
-        this.buttonClose.addEventListener('click', () => {
-            for (let upload of this.#uploads.values()) {
+        this.buttonClose.innerText = this.app.translate("buttonUploadAbortAll");
+        this.buttonClose.addEventListener("click", () => {
+            for (const upload of this.uploads.values()) {
                 this.app.document.dispatchEvent(new CustomEvent(Events.UPLOAD_ABORT, {detail: {upload: upload}}));
             }
         });
 
-        for (let upload of this.#uploads.values()) {
-            this.app.document.dispatchEvent(new CustomEvent(Events.UPLOAD_START, {
-                detail: upload
-            }))
+        for (const upload of this.uploads.values()) {
+            this.app.document.dispatchEvent(
+                new CustomEvent(Events.UPLOAD_START, {
+                    detail: upload,
+                }),
+            );
         }
     }
 
     public handleEvent(event: CustomEvent) {
-        const tdProgress = this.panelBody.querySelector<HTMLTableCellElement>('[data-upload="' + event.detail.upload.uploadId + '"] [data-col="progress"]');
-        const tdResult = this.panelBody.querySelector<HTMLTableCellElement>('[data-upload="' + event.detail.upload.uploadId + '"] [data-col="result"]');
+        const tdProgress = this.panelBody.querySelector<HTMLTableCellElement>(
+            '[data-upload="' + event.detail.upload.uploadId + '"] [data-col="progress"]',
+        );
+        const tdResult = this.panelBody.querySelector<HTMLTableCellElement>(
+            '[data-upload="' + event.detail.upload.uploadId + '"] [data-col="result"]',
+        );
         switch (event.type) {
-            case Events.UPLOAD_PROGRESS:
+            case Events.UPLOAD_PROGRESS: {
                 const percentComplete = Math.ceil((event.detail.loaded / event.detail.total) * 100);
-                tdProgress!.querySelector<HTMLSpanElement>('.progress')!.innerText = percentComplete + '%';
-                tdProgress!.querySelector<HTMLSpanElement>('.graph')!.style.width = percentComplete + '%';
+                tdProgress!.querySelector<HTMLSpanElement>(".progress")!.innerText = percentComplete + "%";
+                tdProgress!.querySelector<HTMLSpanElement>(".graph")!.style.width = percentComplete + "%";
                 break;
+            }
             case Events.UPLOAD_ABORT:
                 this.setButtonClose();
                 break;
             case Events.UPLOAD_END:
-                tdProgress!.querySelector<HTMLSpanElement>('.progress')!.innerText = '100%';
-                tdProgress!.querySelector<HTMLSpanElement>('.graph')!.style.width = '100%';
+                tdProgress!.querySelector<HTMLSpanElement>(".progress")!.innerText = "100%";
+                tdProgress!.querySelector<HTMLSpanElement>(".graph")!.style.width = "100%";
                 if (tdResult !== null) {
-                    tdResult.innerText = '';
+                    tdResult.innerText = "";
                 }
                 this.setButtonClose();
                 break;
             case Events.UPLOAD_ERROR:
                 if (tdResult !== null) {
-                    tdResult.innerText = 'error';
+                    tdResult.innerText = "error";
                 }
                 this.setButtonClose();
                 break;
@@ -106,14 +113,14 @@ export default class DialogUpload extends Dialog {
 
     private setButtonClose() {
         let allUploadsResolved = true;
-        for (let upload of this.#uploads.values()) {
+        for (const upload of this.uploads.values()) {
             if (!upload.resolved) {
                 allUploadsResolved = false;
                 break;
             }
         }
         if (allUploadsResolved) {
-            this.buttonClose.innerText = this.app.translate('buttonClose');
+            this.buttonClose.innerText = this.app.translate("buttonClose");
             this.app.document.dispatchEvent(new CustomEvent(Events.UPLOAD_RESOLVED));
         }
     }

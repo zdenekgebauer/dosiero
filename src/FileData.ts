@@ -1,7 +1,6 @@
 export class FileData {
-
-    static readonly TYPE_FILE = 'file';
-    static readonly TYPE_DIR = 'dir';
+    static readonly TYPE_FILE = "file";
+    static readonly TYPE_DIR = "dir";
 
     name: string;
     url: string;
@@ -25,6 +24,4 @@ export class FileData {
     isDir() {
         return this.type === FileData.TYPE_DIR;
     }
-
-
 }

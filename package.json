@@ -10,30 +10,38 @@
   ],
   "main": "dist/dosiero.umd.js",
   "module": "dist/dosiero.esm.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^22.0",
-    "@rollup/plugin-node-resolve": "^13.3",
-    "@rollup/plugin-typescript": "^8.3",
-    "@types/jest": "^27.5",
-    "fast-glob": "^3.2",
-    "jest": "^28.1",
-    "jest-environment-jsdom": "^28.1.0",
+    "@eslint/js": "^10.0.1",
+    "@types/jest": "^30.0.0",
+    "eslint": "^10.9.1",
+    "eslint-config-prettier": "^10.1.8",
+    "jest": "^30.5.0",
+    "jest-environment-jsdom": "^30.5.0",
     "postcss": "^8.4",
-    "postcss-import": "^14.1",
-    "postcss-inline-svg": "^5.0",
-    "rollup": "^2.75",
-    "rollup-plugin-livereload": "^2.0",
-    "rollup-plugin-postcss": "^4.0",
-    "rollup-plugin-serve": "^1.1",
-    "rollup-plugin-terser": "^7.0",
-    "ts-jest": "^28.0",
-    "typescript": "^4.7"
+    "postcss-import": "^17.0.0",
+    "postcss-inline-svg": "^6.0.0",
+    "prettier": "^3.9.6",
+    "terser": "^5.51.2",
+    "ts-jest": "^29.4.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.68.0",
+    "vite": "^8.2.2"
   },
   "scripts": {
-    "build": "rollup -c rollup.config.production.js",
-    "start": "rollup -c -w",
-    "test": "jest --config jest.config.js",
-    "coverage": "jest --config jest.config.js --coverage=true"
+    "build": "npm run build:lib && npm run build:themes",
+    "build:lib": "vite build --mode development && vite build --mode production",
+    "build:themes": "vite build --config vite.config.themes.mts --mode development && vite build --config vite.config.themes.mts --mode production",
+    "start": "vite",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "jest",
+    "coverage": "jest --coverage=true"
   },
   "files": [
     "dist/"

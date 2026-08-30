@@ -13,16 +13,16 @@
     border-bottom-right-radius: var(--dialog-border-radius);
 }
 
-.dialog.mkdir input, .dialog.rename input {
+.dialog.mkdir input,
+.dialog.rename input {
     width: 100%;
     margin: 0;
 }
 
 .dialog.copy li {
-    background-image: svg-load('../icons/mac/folder.svg', 'fill=#000'); /* --text-color*/
+    background-image: svg-load("../icons/mac/folder.svg", "fill=#000"); /* --text-color*/
 }
 
 .dialog.upload tr:nth-child(even) td {
-    background: #F4F5F5
+    background: #f4f5f5;
 }
-

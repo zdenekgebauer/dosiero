@@ -1,25 +1,26 @@
 import {Dosiero} from "../src/Dosiero";
 import ConfigInterface from "../src/ConfigInterface";
 
-describe('DosieroWindow', () => {
-
-    it('should create instance in new window', () => {
-        window.open = jest.fn().mockImplementation((url?: string, target?: string, features?: string, replace?: boolean) => {
-            return {document: document.implementation.createHTMLDocument('')};
-        });
+describe("DosieroWindow", () => {
+    it("should create instance in new window", () => {
+        window.open = jest
+            .fn()
+            .mockImplementation((_url?: string, _target?: string, _features?: string, _replace?: boolean) => {
+                return {document: document.implementation.createHTMLDocument("")};
+            });
 
         const configDosiero: ConfigInterface = {
             mode: Dosiero.MODE_WINDOW,
-            endpoint: 'https://example.org',
+            endpoint: "https://example.org",
             iframe: null,
             windowWidth: 400,
             windowHeight: 300,
-            theme: '',
+            theme: "",
             onSelectFile: null,
-            onClose: null
+            onClose: null,
         };
 
         new Dosiero(configDosiero);
-        expect(window.open).toBeCalledWith('', expect.anything(), expect.anything());
+        expect(window.open).toHaveBeenCalledWith("", expect.anything(), expect.anything());
     });
 });

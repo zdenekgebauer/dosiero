@@ -38,7 +38,7 @@
     display: inline-block;
     width: 1.8em;
     height: 100%;
-    background-position:  center;
+    background-position: center;
     background-repeat: no-repeat;
     background-size: 60% 60%;
 }
@@ -68,12 +68,11 @@
     background-color: var(--header-button-background-hover);
     border: 0;
     outline: var(--border);
-
 }
 .header button span {
     display: block;
     height: 2em;
-    font-size:87%;
+    font-size: 87%;
 }
 
 .header button span.icon {
@@ -84,4 +83,3 @@
     background-position: center;
     background-size: contain;
 }
-

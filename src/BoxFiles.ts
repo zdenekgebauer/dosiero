@@ -5,35 +5,35 @@ import {Dosiero} from "./Dosiero";
 import DialogUpload from "./DialogUpload";
 
 export default class BoxFiles {
-    readonly #box: HTMLElement;
-    readonly #app: Dosiero;
-    #files: Array<FileData> = [];
-    #lastSelectedIndex: number = -1;
-    #filterFileName: string = '';
-    static readonly MODE_FILES_TILES = 'tiles';
-    static readonly MODE_FILES_LIST = 'list';
+    private readonly box: HTMLElement;
+    private readonly app: Dosiero;
+    private files: Array<FileData> = [];
+    private lastSelectedIndex: number = -1;
+    private filterFileName: string = "";
+    static readonly MODE_FILES_TILES = "tiles";
+    static readonly MODE_FILES_LIST = "list";
 
     constructor(app: Dosiero, box: HTMLElement, displayMode: string) {
-        this.#app = app;
-        this.#box = box;
-        this.#box.classList.add('files');
+        this.app = app;
+        this.box = box;
+        this.box.classList.add("files");
         this.setMode(displayMode);
 
-        this.#box.addEventListener('drop', event => {
+        this.box.addEventListener("drop", (event) => {
             event.preventDefault();
             if (event.dataTransfer!.files.length > 0) {
-                new DialogUpload(this.#app, event.dataTransfer!.files);
+                new DialogUpload(this.app, event.dataTransfer!.files);
             }
         });
 
         // prevent open file in browser
-        this.#box.addEventListener('dragover', event => {
+        this.box.addEventListener("dragover", (event) => {
             event.preventDefault();
         });
 
-        this.#app.document.addEventListener(Events.FILES_LOADED, this);
-        this.#app.document.addEventListener(Events.SET_DISPLAY_FILES, this);
-        this.#app.document.addEventListener(Events.SET_FILTER_FILES, this);
+        this.app.document.addEventListener(Events.FILES_LOADED, this);
+        this.app.document.addEventListener(Events.SET_DISPLAY_FILES, this);
+        this.app.document.addEventListener(Events.SET_FILTER_FILES, this);
     }
 
     public handleEvent(event: CustomEvent) {
@@ -42,34 +42,34 @@ export default class BoxFiles {
                 this.setMode(event.detail.toString());
                 break;
             case Events.SET_FILTER_FILES:
-                this.#filterFileName = event.detail.toString();
+                this.filterFileName = event.detail.toString();
                 this.refreshFiles();
                 break;
             case Events.FILES_LOADED:
-                this.#files = (event.detail || []);
+                this.files = event.detail || [];
                 this.refreshFiles();
                 break;
         }
     }
 
     private refreshFiles(): void {
-        this.#box.innerHTML = '';
+        this.box.innerHTML = "";
 
         // apply filter
-        let filteredItems: Array<FileData> = this.#files;
-        if (this.#filterFileName !== '') {
-            filteredItems = this.#files.filter((file: FileData) => {
-                return (file.name.toLowerCase().indexOf(this.#filterFileName) !== -1);
+        let filteredItems: Array<FileData> = this.files;
+        if (this.filterFileName !== "") {
+            filteredItems = this.files.filter((file: FileData) => {
+                return file.name.toLowerCase().indexOf(this.filterFileName) !== -1;
             });
         }
         // order by name, folders first
-        let filteredFolders = filteredItems.filter((item: FileData) => {
+        const filteredFolders = filteredItems.filter((item: FileData) => {
             return item.isDir();
         });
         filteredFolders.sort(function (obj1, obj2) {
             return obj1.name < obj2.name ? -1 : 1;
         });
-        let filteredFiles = filteredItems.filter((item: FileData) => {
+        const filteredFiles = filteredItems.filter((item: FileData) => {
             return !item.isDir();
         });
         filteredFiles.sort(function (obj1, obj2) {
@@ -78,141 +78,143 @@ export default class BoxFiles {
         filteredItems = filteredFolders.concat(filteredFiles);
 
         filteredItems.forEach((file) => {
-            let fileElement = this.#app.document.createElement('div');
+            const fileElement = this.app.document.createElement("div");
             fileElement.dataset.file = file.name;
-            fileElement.classList.add('file');
-            let fileNameElement = this.#app.document.createElement('div');
+            fileElement.classList.add("file");
+            const fileNameElement = this.app.document.createElement("div");
             fileNameElement.textContent = file.name;
-            fileNameElement.classList.add('file__name');
+            fileNameElement.classList.add("file__name");
             fileElement.appendChild(fileNameElement);
             if (file.isRegularFile()) {
-                let fileSizeElement = this.#app.document.createElement('div');
+                const fileSizeElement = this.app.document.createElement("div");
                 fileSizeElement.textContent = Utils.formatSize(file.size);
-                fileSizeElement.classList.add('file__size');
+                fileSizeElement.classList.add("file__size");
                 fileElement.appendChild(fileSizeElement);
             }
 
-            let fileImageContainerElement = this.#app.document.createElement('div');
-            fileImageContainerElement.classList.add('file__image');
-            let fileImageElement = this.#app.document.createElement('img');
+            const fileImageContainerElement = this.app.document.createElement("div");
+            fileImageContainerElement.classList.add("file__image");
+            const fileImageElement = this.app.document.createElement("img");
             if (file.thumbnail) {
                 fileImageElement.src = file.thumbnail.toString();
             } else if (file.isDir()) {
-                fileImageContainerElement.classList.add('ico-folder');
+                fileImageContainerElement.classList.add("ico-folder");
             } else {
-                fileImageContainerElement.classList.add('ico-file');
+                fileImageContainerElement.classList.add("ico-file");
             }
 
             fileImageContainerElement.appendChild(fileImageElement);
             fileElement.appendChild(fileImageContainerElement);
 
-            let modifiedElement = this.#app.document.createElement('div');
+            const modifiedElement = this.app.document.createElement("div");
             modifiedElement.innerText = Utils.formatDate(file.modified);
-            modifiedElement.classList.add('file__modified');
+            modifiedElement.classList.add("file__modified");
             fileElement.appendChild(modifiedElement);
 
-            fileElement.addEventListener('click', event => {
+            fileElement.addEventListener("click", (event) => {
                 event.stopPropagation();
                 if (fileElement.dataset.file) {
                     this.onSelectFile(fileElement.dataset.file, event.ctrlKey, event.shiftKey);
                 }
-            })
-            fileElement.addEventListener('dblclick', event => {
+            });
+            fileElement.addEventListener("dblclick", (event) => {
                 event.stopPropagation();
-                let selectedItem = this.#files.filter((file: FileData) => {
+                const selectedItem = this.files.filter((file: FileData) => {
                     return fileElement.dataset.file === file.name;
                 });
                 if (selectedItem.length === 1) {
                     if (selectedItem[0].isDir()) {
-                        this.#app.document.dispatchEvent(
+                        this.app.document.dispatchEvent(
                             new CustomEvent(Events.FOLDER_SELECT, {
                                 detail: {
-                                    storage: this.#app.currentStorage(),
-                                    path: this.#app.currentPath() + selectedItem[0].name
-                                }
-                            })
+                                    storage: this.app.currentStorage(),
+                                    path: this.app.currentPath() + selectedItem[0].name,
+                                },
+                            }),
                         );
                     } else {
-                        this.#app.document.dispatchEvent(new CustomEvent(Events.FILE_SELECT, {
-                            detail: {
-                                files: [selectedItem[0]],
-                                confirmed: true
-                            }
-                        }));
+                        this.app.document.dispatchEvent(
+                            new CustomEvent(Events.FILE_SELECT, {
+                                detail: {
+                                    files: [selectedItem[0]],
+                                    confirmed: true,
+                                },
+                            }),
+                        );
                     }
                 }
-            })
+            });
 
-            this.#box.appendChild(fileElement);
+            this.box.appendChild(fileElement);
         });
     }
 
     private setMode(mode: string) {
         if (mode === BoxFiles.MODE_FILES_LIST) {
-            this.#box.classList.remove(BoxFiles.MODE_FILES_TILES);
-            this.#box.classList.add(BoxFiles.MODE_FILES_LIST);
+            this.box.classList.remove(BoxFiles.MODE_FILES_TILES);
+            this.box.classList.add(BoxFiles.MODE_FILES_LIST);
             return;
         }
-        this.#box.classList.remove(BoxFiles.MODE_FILES_LIST);
-        this.#box.classList.add(BoxFiles.MODE_FILES_TILES);
+        this.box.classList.remove(BoxFiles.MODE_FILES_LIST);
+        this.box.classList.add(BoxFiles.MODE_FILES_TILES);
     }
 
     private onSelectFile(selectedFileName: string, ctrlKey: boolean, shiftKey: boolean) {
-        let boxes = this.#box.querySelectorAll('[data-file]') as NodeListOf<HTMLElement>;
-        let indexStart: number = -1, indexEnd: number = -1;
-        let currentIndex: number = Array.from(boxes).findIndex((box) => {
+        const boxes = this.box.querySelectorAll("[data-file]") as NodeListOf<HTMLElement>;
+        let indexStart: number = -1,
+            indexEnd: number = -1;
+        const currentIndex: number = Array.from(boxes).findIndex((box) => {
             return box.dataset.file === selectedFileName;
-        })
+        });
 
         if (shiftKey) {
-            if (this.#lastSelectedIndex < 0) {
+            if (this.lastSelectedIndex < 0) {
                 indexStart = currentIndex;
                 indexEnd = currentIndex;
-            } else if (this.#lastSelectedIndex < currentIndex) {
-                indexStart = this.#lastSelectedIndex;
+            } else if (this.lastSelectedIndex < currentIndex) {
+                indexStart = this.lastSelectedIndex;
                 indexEnd = currentIndex;
             } else {
                 indexStart = currentIndex;
-                indexEnd = this.#lastSelectedIndex;
-
+                indexEnd = this.lastSelectedIndex;
             }
             boxes.forEach((boxFile, index) => {
                 if (index >= indexStart && index <= indexEnd) {
-                    boxFile.classList.add('selected');
+                    boxFile.classList.add("selected");
                 } else {
-                    boxFile.classList.remove('selected');
+                    boxFile.classList.remove("selected");
                 }
-            })
+            });
         } else if (ctrlKey) {
-            let clickedFile = this.#box.querySelector('[data-file="' + selectedFileName + '"]') as HTMLElement;
-            if (clickedFile.classList.contains('selected')) {
-                clickedFile.classList.remove('selected')
+            const clickedFile = this.box.querySelector('[data-file="' + selectedFileName + '"]') as HTMLElement;
+            if (clickedFile.classList.contains("selected")) {
+                clickedFile.classList.remove("selected");
             } else {
-                clickedFile.classList.add('selected');
+                clickedFile.classList.add("selected");
             }
         } else {
             boxes.forEach((boxFile) => {
                 if (boxFile.dataset.file === selectedFileName) {
-                    boxFile.classList.add('selected');
+                    boxFile.classList.add("selected");
                 } else {
-                    boxFile.classList.remove('selected');
+                    boxFile.classList.remove("selected");
                 }
             });
         }
-        this.#lastSelectedIndex = currentIndex;
+        this.lastSelectedIndex = currentIndex;
 
         // filter selected files
-        let selectedNames: string[] = [];
-        Array.prototype.map.call(boxes, box => {
-            if (box.classList.contains('selected')) {
+        const selectedNames: string[] = [];
+        Array.prototype.map.call(boxes, (box) => {
+            if (box.classList.contains("selected")) {
                 selectedNames.push(box.dataset.file);
             }
         });
 
-        let selectedFiles = this.#files.filter((file: FileData) => {
+        const selectedFiles = this.files.filter((file: FileData) => {
             return selectedNames.indexOf(file.name) > -1;
         });
 
-        this.#app.document.dispatchEvent(new CustomEvent(Events.FILE_SELECT, {detail: {files: selectedFiles}}));
+        this.app.document.dispatchEvent(new CustomEvent(Events.FILE_SELECT, {detail: {files: selectedFiles}}));
     }
 }

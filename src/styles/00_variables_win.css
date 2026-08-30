@@ -4,30 +4,30 @@
     --background: #fff;
     --text-color: #000;
 
-    --space: .5em;
-    --space-small: .3em;
+    --space: 0.5em;
+    --space-small: 0.3em;
 
-    --border: 1px solid #DFE0E1;
+    --border: 1px solid #dfe0e1;
     --button-border-radius: 0;
 
     /* header */
-    --header-background: #F5F6F7;
+    --header-background: #f5f6f7;
     --header-search-background: #fff;
     --header-button-background: inherit;
-    --header-button-background-hover: #CCE8FF;
+    --header-button-background-hover: #cce8ff;
     --header-search-text-color: #000;
 
     /* folders */
     --tree-background: #fff;
-    --tree-background-selected: #CCE8FF;
-    --tree-background-hover: #E5F3FF;
+    --tree-background-selected: #cce8ff;
+    --tree-background-hover: #e5f3ff;
 
     /* files */
-    --files-background-hover: #E5F3FF;
-    --files-background-selected: #CCE8FF;
+    --files-background-hover: #e5f3ff;
+    --files-background-selected: #cce8ff;
 
     /* footer */
-    --footer-background: #F5F6F7;
+    --footer-background: #f5f6f7;
 
     /* dialogs */
     --dialog-overlay-background: rgba(0, 0, 0, 0.7);
@@ -57,9 +57,9 @@
         /* folders */
         --tree-background: #191919;
         --tree-background-selected: #777777;
-        --tree-background-hover: #4D4D4D;
+        --tree-background-hover: #4d4d4d;
 
-        --files-background-hover: #4D4D4D;
+        --files-background-hover: #4d4d4d;
         --files-background-selected: #777777;
 
         /* footer */

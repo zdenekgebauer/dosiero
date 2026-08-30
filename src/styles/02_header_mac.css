@@ -20,84 +20,83 @@
 }
 
 .header__search .icon {
-    background-image: svg-load('../icons/mac/search.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/search.svg", "fill=#000");
 }
 
 .header button[data-action="upload"] .icon {
-    background-image: svg-load('../icons/mac/upload.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/upload.svg", "fill=#000");
 }
 
 .header button[data-action="mkdir"] .icon {
-    background-image: svg-load('../icons/mac/new-folder.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/new-folder.svg", "fill=#000");
 }
 
 .header button[data-action="reload"] .icon {
-    background-image: svg-load('../icons/mac/reload.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/reload.svg", "fill=#000");
 }
 
 .header button[data-action="delete"] .icon {
-    background-image: svg-load('../icons/mac/delete.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/delete.svg", "fill=#000");
 }
 
 .header button[data-action="rename"] .icon {
-    background-image: svg-load('../icons/mac/rename.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/rename.svg", "fill=#000");
 }
 
 .header button[data-action="copy"] .icon {
-    background-image: svg-load('../icons/mac/copy.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/copy.svg", "fill=#000");
 }
 
 .header button[data-action="move"] .icon {
-    background-image: svg-load('../icons/mac/move.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/move.svg", "fill=#000");
 }
 
 .header button.list .icon {
-    background-image: svg-load('../icons/mac/list.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/list.svg", "fill=#000");
 }
 
 .header button.tiles .icon {
-    background-image: svg-load('../icons/mac/tiles.svg', 'fill=#000');
+    background-image: svg-load("../icons/mac/tiles.svg", "fill=#000");
 }
 
 @media (prefers-color-scheme: dark) {
-
     .header__search .icon {
-        background-image: svg-load('../icons/mac/search.svg', 'fill=#878787');
+        background-image: svg-load("../icons/mac/search.svg", "fill=#878787");
     }
 
     .header button[data-action="upload"] .icon {
-        background-image: svg-load('../icons/mac/upload.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/upload.svg", "fill=#fff");
     }
 
     .header button[data-action="mkdir"] .icon {
-        background-image: svg-load('../icons/mac/new-folder.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/new-folder.svg", "fill=#fff");
     }
 
     .header button[data-action="reload"] .icon {
-        background-image: svg-load('../icons/mac/reload.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/reload.svg", "fill=#fff");
     }
 
     .header button[data-action="delete"] .icon {
-        background-image: svg-load('../icons/mac/delete.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/delete.svg", "fill=#fff");
     }
 
     .header button[data-action="rename"] .icon {
-        background-image: svg-load('../icons/mac/rename.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/rename.svg", "fill=#fff");
     }
 
     .header button[data-action="copy"] .icon {
-        background-image: svg-load('../icons/mac/copy.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/copy.svg", "fill=#fff");
     }
 
     .header button[data-action="move"] .icon {
-        background-image: svg-load('../icons/mac/move.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/move.svg", "fill=#fff");
     }
 
     .header button.list .icon {
-        background-image: svg-load('../icons/mac/list.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/list.svg", "fill=#fff");
     }
 
     .header button.tiles .icon {
-        background-image: svg-load('../icons/mac/tiles.svg', 'fill=#fff');
+        background-image: svg-load("../icons/mac/tiles.svg", "fill=#fff");
     }
 }

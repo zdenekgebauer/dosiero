@@ -1,5 +1,5 @@
 .folders .bullet.has-children {
-    background-image: svg-load('../icons/win/arrow.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/arrow.svg", "fill=#000");
     background-position: center;
     background-repeat: no-repeat;
     background-size: 70% 70%;
@@ -11,15 +11,15 @@
 }
 
 .folders ul ul .name {
-    background-image: svg-load('../icons/win/folder.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/folder.svg", "fill=#000");
 }
 
 @media (prefers-color-scheme: dark) {
     .folders .bullet.has-children {
-        background-image: svg-load('../icons/win/arrow.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/arrow.svg", "fill=#fff");
     }
 
     .folders ul ul .name {
-        background-image: svg-load('../icons/win/folder.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/folder.svg", "fill=#fff");
     }
 }

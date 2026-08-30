@@ -1,5 +1,4 @@
 export default class StorageFolder {
-
     name: string;
     path: string;
     folders: StorageFolder[] = [];

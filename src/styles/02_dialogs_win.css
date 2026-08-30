@@ -3,5 +3,5 @@
 }
 
 .dialog.copy li {
-    background-image: svg-load('../icons/win/folder.svg', 'fill=#000'); /* --text-color*/
+    background-image: svg-load("../icons/win/folder.svg", "fill=#000"); /* --text-color*/
 }

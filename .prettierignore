@@ -1,0 +1,5 @@
+dist/
+coverage/
+
+# analytické dokumenty, ne kód - Prettier by v nich hlavně přeformátoval tabulky
+docs/

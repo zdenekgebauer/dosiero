@@ -1,50 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-    <meta charset="utf-8"/>
-    <title>Dosiero demo</title>
-</head>
-<body>
-<h1>Dosiero demo (ES module, new window)</h1>
-<p><button type="button" id="buttonOpen">Open Dosiero in new window</button></p>
-<p>Selected file: <span id="selectedFile"></span>
-<script type="module">
-    import {Dosiero} from '../dist/dosiero.esm.js';
+    <head>
+        <meta charset="utf-8" />
+        <title>Dosiero demo</title>
+    </head>
+    <body>
+        <h1>Dosiero demo (ES module, new window)</h1>
+        <p><button type="button" id="buttonOpen">Open Dosiero in new window</button></p>
+        <p>
+            Selected file: <span id="selectedFile"></span>
+            <script type="module">
+                import {Dosiero} from "../dist/dosiero.esm.js";
 
-    document.addEventListener('DOMContentLoaded', () => {
-
-        function formatFiles(files) {
-            let result = '';
-            files.forEach(file => {
-                result += file.name + ' ' + file.size + ' ' + file.url + ' ' + file.type + '<br>';
-            });
-            return result;
-        }
-
-        let dosiero;
-        let openDosiero = () => {
-            if (dosiero) {
-                dosiero.focus();
-            } else {
-                dosiero = new Dosiero({
-                    mode: 'window',
-                    endpoint: 'http://localhost:8000/endpoint.php',
-                    theme: 'http://localhost:10001/dist/themes/default.css',
-                    windowWidth: 800,
-                    windowHeight: 600,
-                    onSelectFile: function (files) {
-                        document.getElementById('selectedFile').innerText = formatFiles(files);
-                    },
-                    onClose: function () {
-                        dosiero = null;
+                document.addEventListener("DOMContentLoaded", () => {
+                    function formatFiles(files) {
+                        let result = "";
+                        files.forEach((file) => {
+                            result += file.name + " " + file.size + " " + file.url + " " + file.type + "<br>";
+                        });
+                        return result;
                     }
+
+                    let dosiero;
+                    let openDosiero = () => {
+                        if (dosiero) {
+                            dosiero.focus();
+                        } else {
+                            dosiero = new Dosiero({
+                                mode: "window",
+                                endpoint: "http://localhost:8000/endpoint.php",
+                                theme: "http://localhost:10001/dist/themes/default.css",
+                                windowWidth: 800,
+                                windowHeight: 600,
+                                onSelectFile: function (files) {
+                                    document.getElementById("selectedFile").innerText = formatFiles(files);
+                                },
+                                onClose: function () {
+                                    dosiero = null;
+                                },
+                            });
+                        }
+                    };
+
+                    document.getElementById("buttonOpen").addEventListener("click", openDosiero);
                 });
-            }
-        }
-
-        document.getElementById('buttonOpen').addEventListener('click', openDosiero);
-    });
-
-</script>
-</body>
+            </script>
+        </p>
+    </body>
 </html>

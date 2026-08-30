@@ -3,112 +3,107 @@ import {Events} from "../src/Events";
 import {FileData} from "../src/FileData";
 import {Dosiero} from "../src/Dosiero";
 
-describe('BoxFiles', () => {
-
+describe("BoxFiles", () => {
     const dosieroMock: Dosiero = <Dosiero>{
         document: document,
         translate(token: string): string {
             return token;
         },
         currentStorage(): string {
-            return 'local';
+            return "local";
         },
         currentPath(): string {
-            return '';
-        }
+            return "";
+        },
     };
 
-    it('must render empty box on init', () => {
-
-        const div = document.createElement('div') as HTMLElement;
+    it("must render empty box on init", () => {
+        const div = document.createElement("div") as HTMLElement;
         new BoxFiles(dosieroMock, div, BoxFiles.MODE_FILES_TILES);
-        expect(div.innerHTML).toEqual('');
-        expect(div.classList.contains('tiles')).toBeTruthy();
+        expect(div.innerHTML).toEqual("");
+        expect(div.classList.contains("tiles")).toBeTruthy();
     });
 
-    it('must render empty block without valid  files', () => {
-
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
+    it("must render empty block without valid  files", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
         dosieroMock.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED));
-        expect(div.textContent).toEqual('');
+        expect(div.textContent).toEqual("");
     });
 
-    it('must  render files', () => {
+    it("must  render files", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
-
-        const file = new FileData('image.jpg', 'https://example.com/image.jpg', FileData.TYPE_FILE);
+        const file = new FileData("image.jpg", "https://example.com/image.jpg", FileData.TYPE_FILE);
         file.size = 10;
         file.modified = new Date();
 
-        const file2 = new FileData('photo.jpg', 'https://example.com/photo.jpg', FileData.TYPE_FILE);
-        file2.thumbnail = 'data:image/jpeg;base64,iVBORw0';
+        const file2 = new FileData("photo.jpg", "https://example.com/photo.jpg", FileData.TYPE_FILE);
+        file2.thumbnail = "data:image/jpeg;base64,iVBORw0";
 
-        const folder = new FileData('folder', 'https://example.com/folder/', FileData.TYPE_DIR);
+        const folder = new FileData("folder", "https://example.com/folder/", FileData.TYPE_DIR);
 
         dosieroMock.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: [file, folder, file2]}));
 
         let boxFile = div.querySelector('[data-file="' + file.name + '"]') as HTMLElement;
         expect(boxFile).toBeTruthy();
 
-        expect(boxFile.querySelector('.file__name')!.textContent).toEqual(file.name);
-        expect(boxFile.querySelector('.file__size')!.textContent).toEqual('10 B');
-        let boxImage = boxFile.querySelector('.file__image') as HTMLElement;
+        expect(boxFile.querySelector(".file__name")!.textContent).toEqual(file.name);
+        expect(boxFile.querySelector(".file__size")!.textContent).toEqual("10 B");
+        let boxImage = boxFile.querySelector(".file__image") as HTMLElement;
         expect(boxImage).toBeTruthy();
-        expect(boxImage.classList.contains('ico-file')).toBeTruthy();
-        expect(boxImage.querySelector('img')).toBeTruthy();
+        expect(boxImage.classList.contains("ico-file")).toBeTruthy();
+        expect(boxImage.querySelector("img")).toBeTruthy();
 
         boxFile = div.querySelector('[data-file="' + folder.name + '"]') as HTMLElement;
         expect(boxFile).toBeTruthy();
 
-        expect(boxFile.querySelector('.file__name')!.textContent).toEqual(folder.name);
-        expect(boxFile.querySelector('.file__size')).toBeFalsy();
-        boxImage = boxFile.querySelector('.file__image') as HTMLElement;
+        expect(boxFile.querySelector(".file__name")!.textContent).toEqual(folder.name);
+        expect(boxFile.querySelector(".file__size")).toBeFalsy();
+        boxImage = boxFile.querySelector(".file__image") as HTMLElement;
         expect(boxImage).toBeTruthy();
-        expect(boxImage.classList.contains('ico-folder')).toBeTruthy();
-        expect(boxImage.querySelector('img')).toBeTruthy();
+        expect(boxImage.classList.contains("ico-folder")).toBeTruthy();
+        expect(boxImage.querySelector("img")).toBeTruthy();
 
         boxFile = div.querySelector('[data-file="' + file2.name + '"]') as HTMLElement;
-        boxImage = boxFile.querySelector('.file__image') as HTMLElement;
+        boxImage = boxFile.querySelector(".file__image") as HTMLElement;
         expect(boxImage).toBeTruthy();
-        expect(boxImage.classList.contains('ico-file')).toBeFalsy();
-        expect(boxImage.classList.contains('ico-folder')).toBeFalsy();
-        expect(boxImage.querySelector('img')).toBeTruthy();
+        expect(boxImage.classList.contains("ico-file")).toBeFalsy();
+        expect(boxImage.classList.contains("ico-folder")).toBeFalsy();
+        expect(boxImage.querySelector("img")).toBeTruthy();
     });
 
-    it('must  render filtered files', () => {
+    it("must  render filtered files", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
+        const file = new FileData("image.jpg", "https://example.com/image.jpg", FileData.TYPE_FILE),
+            file2 = new FileData("photo.jpg", "https://example.com/photo.jpg", FileData.TYPE_FILE),
+            folder = new FileData("folder", "https://example.com/folder/", FileData.TYPE_DIR),
+            folder2 = new FileData("subfolder", "https://example.com/subfolder/", FileData.TYPE_DIR);
 
-        const file = new FileData('image.jpg', 'https://example.com/image.jpg', FileData.TYPE_FILE),
-            file2 = new FileData('photo.jpg', 'https://example.com/photo.jpg', FileData.TYPE_FILE),
-            folder = new FileData('folder', 'https://example.com/folder/', FileData.TYPE_DIR),
-            folder2 = new FileData('subfolder', 'https://example.com/subfolder/', FileData.TYPE_DIR);
-
-
-        dosieroMock.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: [file, file2, folder, folder2]}));
-        dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_FILTER_FILES, {detail: 'image'}));
+        dosieroMock.document.dispatchEvent(
+            new CustomEvent(Events.FILES_LOADED, {detail: [file, file2, folder, folder2]}),
+        );
+        dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_FILTER_FILES, {detail: "image"}));
 
         expect(div.querySelector('[data-file="' + file.name + '"]')).toBeTruthy();
-        expect(div.querySelectorAll('[data-file]').length).toBe(1);
+        expect(div.querySelectorAll("[data-file]").length).toBe(1);
 
-        dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_FILTER_FILES, {detail: 'folder'}));
+        dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_FILTER_FILES, {detail: "folder"}));
         expect(div.querySelector('[data-file="' + folder.name + '"]')).toBeTruthy();
         expect(div.querySelector('[data-file="' + folder2.name + '"]')).toBeTruthy();
-        expect(div.querySelectorAll('[data-file]').length).toBe(2);
+        expect(div.querySelectorAll("[data-file]").length).toBe(2);
     });
 
-    it('mut trigger event when click on file', () => {
+    it("mut trigger event when click on file", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
-
-        const file = new FileData('image.jpg', 'https://example.com/image.jpg', FileData.TYPE_FILE),
-            file2 = new FileData('photo.jpg', 'https://example.com/photo.jpg', FileData.TYPE_FILE);
+        const file = new FileData("image.jpg", "https://example.com/image.jpg", FileData.TYPE_FILE),
+            file2 = new FileData("photo.jpg", "https://example.com/photo.jpg", FileData.TYPE_FILE);
 
         dosieroMock.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: [file, file2]}));
 
@@ -116,25 +111,24 @@ describe('BoxFiles', () => {
         dosieroMock.document.addEventListener(Events.FILE_SELECT, handler);
 
         const boxFile = div.querySelector('[data-file="' + file.name + '"]') as HTMLElement;
-        boxFile.dispatchEvent(new MouseEvent('click'));
+        boxFile.dispatchEvent(new MouseEvent("click"));
 
-        expect(boxFile.classList.contains('selected')).toBeTruthy();
-        expect(div.querySelector('[data-file="' + file2.name + '"]')!.classList.contains('selected')).toBeFalsy();
+        expect(boxFile.classList.contains("selected")).toBeTruthy();
+        expect(div.querySelector('[data-file="' + file2.name + '"]')!.classList.contains("selected")).toBeFalsy();
 
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail.files[0]).toBeInstanceOf(FileData);
         expect(handler.mock.calls[0][0].detail.files[0].name).toBe(file.name);
     });
 
-    test('must select files with shift key', () => {
+    test("must select files with shift key", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
-
-        const file = new FileData('photo1.jpg', 'https://example.com/photo.jpg', FileData.TYPE_FILE),
-            file2 = new FileData('photo2.jpg', 'https://example.com/photo2.jpg', FileData.TYPE_FILE),
-            file3 = new FileData('photo3.jpg', 'https://example.com/photo3.jpg', FileData.TYPE_FILE),
-            file4 = new FileData('photo4.jpg', 'https://example.com/photo4.jpg', FileData.TYPE_FILE);
+        const file = new FileData("photo1.jpg", "https://example.com/photo.jpg", FileData.TYPE_FILE),
+            file2 = new FileData("photo2.jpg", "https://example.com/photo2.jpg", FileData.TYPE_FILE),
+            file3 = new FileData("photo3.jpg", "https://example.com/photo3.jpg", FileData.TYPE_FILE),
+            file4 = new FileData("photo4.jpg", "https://example.com/photo4.jpg", FileData.TYPE_FILE);
 
         document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: [file, file2, file3, file4]}));
 
@@ -147,43 +141,42 @@ describe('BoxFiles', () => {
             boxFile4 = div.querySelector('[data-file="' + file4.name + '"]') as HTMLElement;
 
         // no file selected, click on file2
-        boxFile2.dispatchEvent(new MouseEvent('click', {shiftKey: true}));
-        expect(boxFile.classList.contains('selected')).toBeFalsy();
-        expect(boxFile2.classList.contains('selected')).toBeTruthy();
-        expect(boxFile3.classList.contains('selected')).toBeFalsy();
-        expect(boxFile4.classList.contains('selected')).toBeFalsy();
+        boxFile2.dispatchEvent(new MouseEvent("click", {shiftKey: true}));
+        expect(boxFile.classList.contains("selected")).toBeFalsy();
+        expect(boxFile2.classList.contains("selected")).toBeTruthy();
+        expect(boxFile3.classList.contains("selected")).toBeFalsy();
+        expect(boxFile4.classList.contains("selected")).toBeFalsy();
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail.files[0].name).toBe(file2.name);
 
         // click on file 3, should select file 2,3
-        boxFile3.dispatchEvent(new MouseEvent('click', {shiftKey: true}));
-        expect(boxFile.classList.contains('selected')).toBeFalsy();
-        expect(boxFile2.classList.contains('selected')).toBeTruthy();
-        expect(boxFile3.classList.contains('selected')).toBeTruthy();
-        expect(boxFile4.classList.contains('selected')).toBeFalsy();
+        boxFile3.dispatchEvent(new MouseEvent("click", {shiftKey: true}));
+        expect(boxFile.classList.contains("selected")).toBeFalsy();
+        expect(boxFile2.classList.contains("selected")).toBeTruthy();
+        expect(boxFile3.classList.contains("selected")).toBeTruthy();
+        expect(boxFile4.classList.contains("selected")).toBeFalsy();
         expect(handler.mock.calls[1][0].detail.files[0].name).toBe(file2.name);
         expect(handler.mock.calls[1][0].detail.files[1].name).toBe(file3.name);
 
         // click on file 1, should select file 1-3
-        boxFile.dispatchEvent(new MouseEvent('click', {shiftKey: true}));
-        expect(boxFile.classList.contains('selected')).toBeTruthy();
-        expect(boxFile2.classList.contains('selected')).toBeTruthy();
-        expect(boxFile3.classList.contains('selected')).toBeTruthy();
-        expect(boxFile4.classList.contains('selected')).toBeFalsy();
+        boxFile.dispatchEvent(new MouseEvent("click", {shiftKey: true}));
+        expect(boxFile.classList.contains("selected")).toBeTruthy();
+        expect(boxFile2.classList.contains("selected")).toBeTruthy();
+        expect(boxFile3.classList.contains("selected")).toBeTruthy();
+        expect(boxFile4.classList.contains("selected")).toBeFalsy();
         expect(handler.mock.calls[2][0].detail.files[0].name).toBe(file.name);
         expect(handler.mock.calls[2][0].detail.files[1].name).toBe(file2.name);
         expect(handler.mock.calls[2][0].detail.files[2].name).toBe(file3.name);
     });
 
-    test('must select files with ctrl key', () => {
+    test("must select files with ctrl key", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
-
-        const file = new FileData('photo1.jpg', 'https://example.com/photo.jpg', FileData.TYPE_FILE),
-            file2 = new FileData('photo2.jpg', 'https://example.com/photo2.jpg', FileData.TYPE_FILE),
-            file3 = new FileData('photo3.jpg', 'https://example.com/photo3.jpg', FileData.TYPE_FILE),
-            file4 = new FileData('photo4.jpg', 'https://example.com/photo4.jpg', FileData.TYPE_FILE);
+        const file = new FileData("photo1.jpg", "https://example.com/photo.jpg", FileData.TYPE_FILE),
+            file2 = new FileData("photo2.jpg", "https://example.com/photo2.jpg", FileData.TYPE_FILE),
+            file3 = new FileData("photo3.jpg", "https://example.com/photo3.jpg", FileData.TYPE_FILE),
+            file4 = new FileData("photo4.jpg", "https://example.com/photo4.jpg", FileData.TYPE_FILE);
 
         document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: [file, file2, file3, file4]}));
 
@@ -196,118 +189,114 @@ describe('BoxFiles', () => {
             boxFile4 = div.querySelector('[data-file="' + file4.name + '"]') as HTMLElement;
 
         // no file selected, click on file2
-        boxFile2.dispatchEvent(new MouseEvent('click', {ctrlKey: true}));
-        expect(boxFile.classList.contains('selected')).toBeFalsy();
-        expect(boxFile2.classList.contains('selected')).toBeTruthy();
-        expect(boxFile3.classList.contains('selected')).toBeFalsy();
-        expect(boxFile4.classList.contains('selected')).toBeFalsy();
+        boxFile2.dispatchEvent(new MouseEvent("click", {ctrlKey: true}));
+        expect(boxFile.classList.contains("selected")).toBeFalsy();
+        expect(boxFile2.classList.contains("selected")).toBeTruthy();
+        expect(boxFile3.classList.contains("selected")).toBeFalsy();
+        expect(boxFile4.classList.contains("selected")).toBeFalsy();
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail.files[0].name).toBe(file2.name);
 
         // file2 selected, click on file4
-        boxFile4.dispatchEvent(new MouseEvent('click', {ctrlKey: true}));
-        expect(boxFile.classList.contains('selected')).toBeFalsy();
-        expect(boxFile2.classList.contains('selected')).toBeTruthy();
-        expect(boxFile3.classList.contains('selected')).toBeFalsy();
-        expect(boxFile4.classList.contains('selected')).toBeTruthy();
+        boxFile4.dispatchEvent(new MouseEvent("click", {ctrlKey: true}));
+        expect(boxFile.classList.contains("selected")).toBeFalsy();
+        expect(boxFile2.classList.contains("selected")).toBeTruthy();
+        expect(boxFile3.classList.contains("selected")).toBeFalsy();
+        expect(boxFile4.classList.contains("selected")).toBeTruthy();
         expect(handler.mock.calls[1][0].detail.files[0].name).toBe(file2.name);
         expect(handler.mock.calls[1][0].detail.files[1].name).toBe(file4.name);
 
         // file 2,4 selected, click on file2
-        boxFile2.dispatchEvent(new MouseEvent('click', {ctrlKey: true}));
-        expect(boxFile.classList.contains('selected')).toBeFalsy();
-        expect(boxFile2.classList.contains('selected')).toBeFalsy();
-        expect(boxFile3.classList.contains('selected')).toBeFalsy();
-        expect(boxFile4.classList.contains('selected')).toBeTruthy();
+        boxFile2.dispatchEvent(new MouseEvent("click", {ctrlKey: true}));
+        expect(boxFile.classList.contains("selected")).toBeFalsy();
+        expect(boxFile2.classList.contains("selected")).toBeFalsy();
+        expect(boxFile3.classList.contains("selected")).toBeFalsy();
+        expect(boxFile4.classList.contains("selected")).toBeTruthy();
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[2][0].detail.files[0].name).toBe(file4.name);
     });
 
-    it('must set css class by display mode', () => {
-
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
+    it("must set css class by display mode", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
         expect(div.classList.contains(BoxFiles.MODE_FILES_TILES)).toBeTruthy();
         expect(div.classList.contains(BoxFiles.MODE_FILES_LIST)).toBeFalsy();
 
-        dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_DISPLAY_FILES, {detail: BoxFiles.MODE_FILES_LIST}));
+        dosieroMock.document.dispatchEvent(
+            new CustomEvent(Events.SET_DISPLAY_FILES, {detail: BoxFiles.MODE_FILES_LIST}),
+        );
         expect(div.classList.contains(BoxFiles.MODE_FILES_TILES)).toBeFalsy();
         expect(div.classList.contains(BoxFiles.MODE_FILES_LIST)).toBeTruthy();
 
-        dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_DISPLAY_FILES, {detail: 'invalid'}));
+        dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_DISPLAY_FILES, {detail: "invalid"}));
         expect(div.classList.contains(BoxFiles.MODE_FILES_TILES)).toBeTruthy();
         expect(div.classList.contains(BoxFiles.MODE_FILES_LIST)).toBeFalsy();
     });
 
-    it('must catch drop event', () => {
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
-        const dropFiles = [
-            new File(['dummy'], 'dummy.txt', {type: 'text/plain'})
-        ];
+    it("must catch drop event", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
+        const dropFiles = [new File(["dummy"], "dummy.txt", {type: "text/plain"})];
 
         // DragEvent is not supported
-        const dropEvent = new Event('drop', {bubbles: true});
+        const dropEvent = new Event("drop", {bubbles: true});
         Object.assign(dropEvent, {
             dataTransfer: {
-                files: dropFiles
-            }
+                files: dropFiles,
+            },
         });
 
         const handler = jest.fn();
-        div.addEventListener('drop', handler);
+        div.addEventListener("drop", handler);
         div.dispatchEvent(dropEvent);
 
         expect(handler).toHaveBeenCalled();
     });
 
-    test('event dragover is prevented', () => {
-
-        const div = document.createElement('div') as HTMLElement;
-        new BoxFiles(dosieroMock, div, '');
+    test("event dragover is prevented", () => {
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(dosieroMock, div, "");
 
         // DragEvent is not supported
-        const dragEvent = new Event('dragover', {bubbles: true});
+        const dragEvent = new Event("dragover", {bubbles: true});
         Object.assign(dragEvent);
 
         const handler = jest.fn();
-        document.addEventListener('dragover', handler);
+        document.addEventListener("dragover", handler);
         div.dispatchEvent(dragEvent);
 
         expect(handler).toHaveBeenCalledTimes(0);
     });
 
-    it('must trigger event on dblclick event', () => {
-        const div = document.createElement('div') as HTMLElement;
+    it("must trigger event on dblclick event", () => {
+        const div = document.createElement("div") as HTMLElement;
         new BoxFiles(dosieroMock, div, BoxFiles.MODE_FILES_TILES);
 
-        const file = new FileData('image.jpg', 'https://example.com/image.jpg', FileData.TYPE_FILE);
+        const file = new FileData("image.jpg", "https://example.com/image.jpg", FileData.TYPE_FILE);
         file.size = 10;
         file.modified = new Date();
 
-        const file2 = new FileData('photo.jpg', 'https://example.com/photo.jpg', FileData.TYPE_FILE);
-        file2.thumbnail = 'data:image/jpeg;base64,iVBORw0';
+        const file2 = new FileData("photo.jpg", "https://example.com/photo.jpg", FileData.TYPE_FILE);
+        file2.thumbnail = "data:image/jpeg;base64,iVBORw0";
 
-        const folder = new FileData('folder', 'https://example.com/folder/', FileData.TYPE_DIR);
+        const folder = new FileData("folder", "https://example.com/folder/", FileData.TYPE_DIR);
 
         dosieroMock.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: [file, folder, file2]}));
-
-        let boxFile = div.querySelector('[data-file="' + file.name + '"]') as HTMLElement;
 
         const handlerFile = jest.fn();
         dosieroMock.document.addEventListener(Events.FILE_SELECT, handlerFile);
         const handlerFolder = jest.fn();
         dosieroMock.document.addEventListener(Events.FOLDER_SELECT, handlerFolder);
 
-        div.querySelector('[data-file="' + file.name + '"]')!.dispatchEvent(new MouseEvent('dblclick'));
-        div.querySelector('[data-file="' + folder.name + '"]')!.dispatchEvent(new MouseEvent('dblclick'));
+        div.querySelector('[data-file="' + file.name + '"]')!.dispatchEvent(new MouseEvent("dblclick"));
+        div.querySelector('[data-file="' + folder.name + '"]')!.dispatchEvent(new MouseEvent("dblclick"));
 
-        expect(handlerFile).toBeCalled();
+        expect(handlerFile).toHaveBeenCalled();
         expect(handlerFile.mock.calls[0][0].detail.files[0]).toBeInstanceOf(FileData);
         expect(handlerFile.mock.calls[0][0].detail.confirmed).toBeTruthy();
 
-        expect(handlerFolder).toBeCalled();
+        expect(handlerFolder).toHaveBeenCalled();
         expect(handlerFolder.mock.calls[0][0].detail.storage).toEqual(dosieroMock.currentStorage());
         expect(handlerFolder.mock.calls[0][0].detail.path).toEqual(dosieroMock.currentPath() + folder.name);
     });

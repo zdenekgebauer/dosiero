@@ -56,11 +56,14 @@
     margin: var(--space);
 }
 
-.dialog.mkdir, .dialog.rename, .dialog.confirm {
+.dialog.mkdir,
+.dialog.rename,
+.dialog.confirm {
     width: 30%;
 }
 
-.dialog.mkdir input, .dialog.rename input {
+.dialog.mkdir input,
+.dialog.rename input {
     margin-left: var(--space-small);
 }
 
@@ -81,7 +84,7 @@
 }
 
 .dialog.copy li {
-    background-image: svg-load('../icons/win/folder.svg', 'fill=#000'); /* --text-color*/
+    background-image: svg-load("../icons/win/folder.svg", "fill=#000"); /* --text-color*/
     background-repeat: no-repeat;
     background-position: left center;
     background-size: contain;

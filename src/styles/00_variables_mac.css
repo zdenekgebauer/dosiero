@@ -4,36 +4,36 @@
     --background: #fff;
     --text-color: #212121;
 
-    --space: .5em;
-    --space-small: .3em;
+    --space: 0.5em;
+    --space-small: 0.3em;
 
-    --border: 1px solid #DFE0E1;
+    --border: 1px solid #dfe0e1;
     --button-border-radius: 0.3em;
 
     /* header */
-    --header-background: linear-gradient(#E6E6E6, #CFCFCF);
-    --header-search-background: #FAFAFA;
+    --header-background: linear-gradient(#e6e6e6, #cfcfcf);
+    --header-search-background: #fafafa;
     --header-button-background: inherit;
-    --header-button-background-hover: #CCE8FF;
+    --header-button-background-hover: #cce8ff;
     --header-search-text-color: #000;
 
     /* folders */
-    --tree-background: linear-gradient(#E6E6E6, #CFCFCF);
-    --tree-background-selected: #CCE8FF;
+    --tree-background: linear-gradient(#e6e6e6, #cfcfcf);
+    --tree-background-selected: #cce8ff;
     --tree-background-hover: inherit;
 
     /* files */
-    --files-background-hover: #E5F3FF;
-    --files-background-selected: #C3C3C3;
+    --files-background-hover: #e5f3ff;
+    --files-background-selected: #c3c3c3;
 
     /* footer */
-    --footer-background: #F5F6F7;
+    --footer-background: #f5f6f7;
 
     /* dialogs */
     --dialog-overlay-background: rgba(0, 0, 0, 0.3);
     --dialog-background: rgba(240, 240, 240, 1);
     --dialog-text-color: #000;
-    --dialog-border-radius: .4em;
+    --dialog-border-radius: 0.4em;
     --dialog-header-background: rgba(255, 255, 255, 1);
 
     --dialog-input-background: #fff;
@@ -43,13 +43,13 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --background: #1E1E1E;
+        --background: #1e1e1e;
         --text-color: #fff;
         /* header */
         --header-background: linear-gradient(#424242, #353535);
-        --header-search-background: #6C6C6C;
+        --header-search-background: #6c6c6c;
         --header-search-text-color: #fff;
-        --header-button-background: #6C6C6C;
+        --header-button-background: #6c6c6c;
         --header-button-background-hover: #777777;
 
         /* folders */
@@ -57,7 +57,7 @@
         --tree-background-selected: #777777;
         --tree-background-hover: inherit;
 
-        --files-background-hover: #4D4D4D;
+        --files-background-hover: #4d4d4d;
         --files-background-selected: #777777;
 
         /* footer */

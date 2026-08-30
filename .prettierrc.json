@@ -1,0 +1,19 @@
+{
+  "printWidth": 120,
+  "tabWidth": 4,
+  "useTabs": false,
+  "endOfLine": "lf",
+  "semi": true,
+  "singleQuote": false,
+  "bracketSpacing": false,
+  "overrides": [
+    {
+      "files": ["*.json", "*.har", "*.jsb2", "*.jsb3", ".babelrc", ".eslintrc", ".stylelintrc"],
+      "options": {"tabWidth": 2}
+    },
+    {
+      "files": ["*.yml", "*.yaml"],
+      "options": {"tabWidth": 2}
+    }
+  ]
+}

@@ -9,80 +9,79 @@
 }
 
 .header__search .icon {
-    background-image: svg-load('../icons/win/search.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/search.svg", "fill=#000");
 }
 
 .header button[data-action="upload"] .icon {
-    background-image: svg-load('../icons/win/upload.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/upload.svg", "fill=#000");
 }
 
 .header button[data-action="mkdir"] .icon {
-    background-image: svg-load('../icons/win/new-folder.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/new-folder.svg", "fill=#000");
 }
 
 .header button[data-action="reload"] .icon {
-    background-image: svg-load('../icons/win/reload.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/reload.svg", "fill=#000");
 }
 
 .header button[data-action="delete"] .icon {
-    background-image: svg-load('../icons/win/delete.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/delete.svg", "fill=#000");
 }
 
 .header button[data-action="rename"] .icon {
-    background-image: svg-load('../icons/win/rename.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/rename.svg", "fill=#000");
 }
 
 .header button[data-action="copy"] .icon {
-    background-image: svg-load('../icons/win/copy.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/copy.svg", "fill=#000");
 }
 
 .header button[data-action="move"] .icon {
-    background-image: svg-load('../icons/win/move.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/move.svg", "fill=#000");
 }
 
 .header button.list .icon {
-    background-image: svg-load('../icons/win/list.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/list.svg", "fill=#000");
 }
 
 .header button.tiles .icon {
-    background-image: svg-load('../icons/win/tiles.svg', 'fill=#000');
+    background-image: svg-load("../icons/win/tiles.svg", "fill=#000");
 }
 
 @media (prefers-color-scheme: dark) {
-
     .header__search .icon {
-        background-image: svg-load('../icons/win/search.svg', 'fill=#DFE0E1'); /* see input border */
+        background-image: svg-load("../icons/win/search.svg", "fill=#DFE0E1"); /* see input border */
     }
 
     .header button[data-action="upload"] .icon {
-        background-image: svg-load('../icons/win/upload.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/upload.svg", "fill=#fff");
     }
 
     .header button[data-action="mkdir"] .icon {
-        background-image: svg-load('../icons/win/new-folder.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/new-folder.svg", "fill=#fff");
     }
 
     .header button[data-action="reload"] .icon {
-        background-image: svg-load('../icons/win/reload.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/reload.svg", "fill=#fff");
     }
 
     .header button[data-action="rename"] .icon {
-        background-image: svg-load('../icons/win/rename.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/rename.svg", "fill=#fff");
     }
 
     .header button[data-action="copy"] .icon {
-        background-image: svg-load('../icons/win/copy.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/copy.svg", "fill=#fff");
     }
 
     .header button[data-action="move"] .icon {
-        background-image: svg-load('../icons/win/move.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/move.svg", "fill=#fff");
     }
 
     .header button.list .icon {
-        background-image: svg-load('../icons/win/list.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/list.svg", "fill=#fff");
     }
 
     .header button.tiles .icon {
-        background-image: svg-load('../icons/win/tiles.svg', 'fill=#fff');
+        background-image: svg-load("../icons/win/tiles.svg", "fill=#fff");
     }
 }

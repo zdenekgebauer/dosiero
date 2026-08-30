@@ -1,4 +1,5 @@
 import TranslationInterface from "./TranslationInterface";
+import {FileData} from "./FileData";
 
 export default interface ConfigInterface {
     mode: string;
@@ -9,6 +10,6 @@ export default interface ConfigInterface {
     windowHeight: number | null;
     translations?: TranslationInterface;
     filesAs?: string;
-    onSelectFile: Function | null;
-    onClose: Function | null;
+    onSelectFile: ((files: Array<FileData>) => void) | null;
+    onClose: (() => void) | null;
 }

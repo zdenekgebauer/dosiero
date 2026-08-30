@@ -1,5 +1,4 @@
 export default class Upload {
-
     readonly file: File;
     uploadId: string;
     resolved: boolean = false;
