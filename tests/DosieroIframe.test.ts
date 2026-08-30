@@ -188,6 +188,17 @@ describe('DosieroIframe', () => {
         expect(dialog.innerHTML).toContain('error message');
     });
 
+    it('must show dialog about connection error', () => {
+        const dosiero = new Dosiero(configDosiero);
+
+        dosiero.document.dispatchEvent(new CustomEvent(Events.CONNECTION_ERROR, {detail: 'connection message'}))
+
+        const dialog = dosiero.document.querySelector('.dialog') as HTMLDivElement;
+        expect(dialog).toBeTruthy();
+        expect(dialog.classList.contains('confirm')).toBeTruthy();
+        expect(dialog.innerHTML).toContain('connection message');
+    });
+
 
     it('must show confirm dialog on delete ', () => {
         const dosiero = new Dosiero(configDosiero),

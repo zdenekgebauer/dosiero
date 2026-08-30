@@ -207,6 +207,7 @@ class Dosiero {
                 }).catch(() => {
                 });
                 break;
+            case Events.CONNECTION_ERROR:
             case Events.SERVER_ERROR:
                 new DialogConfirm(this, [event.detail.toString()]);
                 break;

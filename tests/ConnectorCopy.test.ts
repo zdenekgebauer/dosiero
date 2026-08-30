@@ -2,6 +2,7 @@ import Connector from "../src/Connector";
 import {Events} from "../src/Events";
 import {FileData} from "../src/FileData";
 import {Dosiero} from "../src/Dosiero";
+import Storage from "../src/Storage";
 
 describe('ConnectorCopy', () => {
 
@@ -106,5 +107,6 @@ describe('ConnectorCopy', () => {
         expect(spyLoad.mock.calls[0][0].detail).toEqual(expectFiles);
         expect(spyLoadStorage).toBeCalled();
         expect(spyLoadStorage.mock.calls[0][0].detail).toEqual(expectStorage);
+        expect(spyLoadStorage.mock.calls[0][0].detail).toBeInstanceOf(Storage);
     });
 });

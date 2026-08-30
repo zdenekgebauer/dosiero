@@ -111,4 +111,20 @@ describe('ConnectorMkDir', () => {
         expect(spyLoadStorage).toBeCalled();
         expect(spyLoadStorage.mock.calls[0][0].detail).toEqual(expectStorage);
     });
+
+    it('should not trigger storage event if response has no storage', () => {
+        const xhrMock = createXHRMock(JSON.stringify({files: []})),
+            dosieroMock = createDosieroMock(),
+            spyLoad = jest.fn(),
+            spyLoadStorage = jest.fn();
+        dosieroMock.document.addEventListener(Events.FILES_LOADED, spyLoad);
+        dosieroMock.document.addEventListener(Events.STORAGE_SINGLE_LOADED, spyLoadStorage);
+
+        const connector = new Connector(dosieroMock, 'https://localhost/');
+        connector.mkdir('local', '/', 'new-folder');
+        (xhrMock.onreadystatechange as EventListener)(new Event(''));
+
+        expect(spyLoad).toBeCalled();
+        expect(spyLoadStorage).not.toBeCalled();
+    });
 });

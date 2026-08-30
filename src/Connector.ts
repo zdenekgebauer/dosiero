@@ -96,7 +96,10 @@ export default class Connector {
                         // @ts-ignore
                         this.#app.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: connector.toFiles(json.files)}));
                         // @ts-ignore
-                        this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: connector.toStorage(json.storage)}));
+                        if (json.storage) {
+                            // @ts-ignore
+                            this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: connector.toStorage(json.storage)}));
+                        }
                         resolve();
                     } else {
                         connector.handleErrorResponse(xhr)
@@ -166,7 +169,10 @@ export default class Connector {
                         // @ts-ignore
                         this.#app.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: connector.toFiles(json.files)}));
                         // @ts-ignore
-                        this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: connector.toStorage(json.storage)}));
+                        if (json.storage) {
+                            // @ts-ignore
+                            this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: connector.toStorage(json.storage)}));
+                        }
                         resolve();
                     } else {
                         connector.handleErrorResponse(xhr)
@@ -208,7 +214,7 @@ export default class Connector {
                         // @ts-ignore
                         if (json.storage) {
                             // @ts-ignore
-                            this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: json.storage}));
+                            this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: connector.toStorage(json.storage)}));
                         }
                         resolve();
                     } else {
@@ -251,7 +257,7 @@ export default class Connector {
                         // @ts-ignore
                         if (json.storage) {
                             // @ts-ignore
-                            this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: json.storage}));
+                            this.#app.document.dispatchEvent(new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: connector.toStorage(json.storage)}));
                         }
                         resolve();
                     } else {
