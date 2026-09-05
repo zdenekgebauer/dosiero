@@ -1,0 +1,49 @@
+/* Windows high contrast and friends. The user agent replaces every colour with the user's own
+ * palette, so the job here is only to make sure nothing ends up invisible.
+ *
+ * Icons need saying explicitly: they are painted with background-color through a mask, and a
+ * forced background is not guaranteed to contrast with the forced text around it. CanvasText is
+ * the palette entry that does.
+ *
+ * Not available on the whole browser baseline - Firefox 89 and Safari 16.4 - but on older ones
+ * the system keywords simply degrade to the hex fallbacks, which is a legible state. */
+
+@media (forced-colors: active) {
+    .dsr-header .dsr-icon,
+    .dsr-folders .dsr-tree-item-bullet.dsr-has-children,
+    .dsr-folders ul ul .dsr-tree-item-name::before,
+    .dsr-dialog.dsr-dialog-copy li::before,
+    .dsr-file-image.dsr-icon-file,
+    .dsr-file-image.dsr-icon-folder {
+        background-color: CanvasText;
+    }
+
+    .dsr-header button:disabled .dsr-icon {
+        background-color: GrayText;
+    }
+
+    .dsr-header button:hover .dsr-icon,
+    .dsr-file.dsr-selected .dsr-file-image.dsr-icon-file,
+    .dsr-file.dsr-selected .dsr-file-image.dsr-icon-folder {
+        background-color: HighlightText;
+    }
+
+    .dsr-dialog.dsr-dialog-copy li.dsr-selected,
+    .dsr-file.dsr-selected,
+    .dsr-folders li.dsr-active .dsr-tree-item {
+        background-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+    }
+
+    /* borders come from var(--dsr-border), which forced colours flatten - restate them so the
+       regions stay separated */
+    .dsr-dialog,
+    .dsr-dialog-footer,
+    .dsr-dialog-header,
+    .dsr-files,
+    .dsr-folders,
+    .dsr-header {
+        border-color: CanvasText;
+    }
+}

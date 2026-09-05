@@ -1,10 +1,11 @@
+import {CssSelectors} from "./CssSelectors";
 import {Dosiero} from "./Dosiero";
 import Dialog from "./Dialog";
 
 export default class DialogConfirm extends Dialog {
     constructor(app: Dosiero, messages: Array<string>, buttons: Array<HTMLButtonElement> = []) {
         super(app);
-        this.dialog.classList.add("confirm");
+        this.dialog.classList.add(CssSelectors.DIALOG_CONFIRM);
         this.header.innerText = this.app.translate("headerMessage");
 
         for (const message of messages) {

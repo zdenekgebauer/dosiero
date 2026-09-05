@@ -1,4 +1,5 @@
 import {defineConfig} from "vite";
+import {demoEndpoint} from "./demo/endpoint.mts";
 
 /**
  * Two passes over the same entry, selected by `--mode`: `development` writes the
@@ -9,6 +10,7 @@ export default defineConfig(({mode}) => {
     const minify = mode === "production";
 
     return {
+        plugins: [demoEndpoint()],
         build: {
             /* pinned on purpose - Vite's default moves with every major release */
             target: ["firefox76", "safari13.1", "chrome83", "edge83"],
@@ -26,7 +28,8 @@ export default defineConfig(({mode}) => {
         server: {
             host: "localhost",
             port: 10001,
-            open: "/demo/iframe-esm.html",
+            /* the visual tests start this server themselves and drive their own browser */
+            open: process.env.DOSIERO_NO_OPEN ? false : "/demo/iframe-esm.html",
         },
     };
 });

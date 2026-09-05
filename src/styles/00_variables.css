@@ -1,0 +1,365 @@
+/* Token sets for every supported system, in one stylesheet.
+ *
+ * Two tiers on purpose. The per-system sets fill INTERNAL --dsr-sys-* tokens through selectors of
+ * specificity 0,2,0 (:root[data-os="mac"]). The PUBLIC tokens are then assigned in a single rule
+ * on bare :root, i.e. 0,1,0 - so a developer's own `:root { --dsr-background: red }` is a later rule
+ * of equal specificity and wins without !important. Assigning public tokens inside the
+ * per-system sets would raise them to 0,2,0 and make that impossible.
+ *
+ * --dsr-sys-* is internal: undocumented, excluded from the generated token list, free to change.
+ *
+ * On system colour keywords: they are resolved by the BROWSER from its own palette, not by the
+ * operating system - that only holds under forced-colors. Measured against Windows 11 Explorer
+ * (2026-08-31, see docs/07-vzhled-a-temata.md) they land as follows:
+ *
+ *   Field #3B3B3B vs #383838, FieldText, CanvasText, GrayText   - match, keep
+ *   Canvas #121212 vs #191919                                    - close, but the surfaces are
+ *                                                                  stated outright for fidelity
+ *   Highlight #0078D4 vs #CCE8FF                                 - wrong by meaning: Explorer
+ *                                                                  fills the row with a light
+ *                                                                  TINT of the accent
+ *   ButtonFace #6B6B6B, ButtonBorder #FFFFFF (dark)              - actively wrong, a grey slab
+ *                                                                  and a white hairline
+ *
+ * So keywords stay where they were confirmed, values are stated where they were not. Where a
+ * keyword is kept, the hex before it is the fallback for user agents that do not know it.
+ */
+
+:root {
+    color-scheme: light dark;
+}
+
+/* Forcing a scheme flips the kept keywords too, which is why colorScheme works inside an iframe
+   where prefers-color-scheme still reports the operating system. */
+:root[data-color-scheme="light"] {
+    color-scheme: light;
+}
+
+:root[data-color-scheme="dark"] {
+    color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------ neutral set (also Linux) */
+
+:root,
+:root[data-os="linux"] {
+    --dsr-sys-background: #fff;
+    --dsr-sys-background: Canvas;
+    --dsr-sys-text-color: #000;
+    --dsr-sys-text-color: CanvasText;
+    /* the selection is a tint, not a solid accent, so the label keeps its normal colour;
+       forced colours override both, see 04_forced_colors.css */
+    --dsr-sys-text-color-selected: #000;
+    --dsr-sys-text-color-selected: CanvasText;
+    --dsr-sys-icon-color-disabled: #767676;
+    --dsr-sys-icon-color-disabled: GrayText;
+    --dsr-sys-icon-color-folder: #e8a33d;
+
+    --dsr-sys-border: 1px solid #e5e5e5;
+    --dsr-sys-button-border-radius: 0.25em;
+    --dsr-sys-selection-border-radius: 0.25em;
+
+    --dsr-sys-header-background: #f7f7f7;
+    --dsr-sys-header-search-background: #fff;
+    --dsr-sys-header-search-background: Field;
+    --dsr-sys-header-search-text-color: #000;
+    --dsr-sys-header-search-text-color: FieldText;
+    --dsr-sys-header-button-background: transparent;
+    --dsr-sys-header-button-background-hover: #ececec;
+
+    --dsr-sys-tree-background: #fff;
+    --dsr-sys-tree-background: Canvas;
+    --dsr-sys-tree-background-selected: #d9d9d9;
+    --dsr-sys-tree-background-hover: #ececec;
+
+    --dsr-sys-files-background-hover: #ececec;
+    --dsr-sys-files-background-selected: #d9d9d9;
+    --dsr-sys-files-stripe-background: transparent;
+
+    --dsr-sys-footer-background: #f7f7f7;
+
+    --dsr-sys-dialog-overlay-background: rgba(0, 0, 0, 0.5);
+    --dsr-sys-dialog-background: #f7f7f7;
+    --dsr-sys-dialog-header-background: #fff;
+    --dsr-sys-dialog-text-color: #000;
+    --dsr-sys-dialog-text-color: CanvasText;
+    --dsr-sys-dialog-border-radius: 0.5em;
+    --dsr-sys-dialog-input-background: #fff;
+    --dsr-sys-dialog-input-background: Field;
+    --dsr-sys-dialog-input-color: #000;
+    --dsr-sys-dialog-input-color: FieldText;
+    --dsr-sys-dialog-input-border: 1px solid #8a8a8a;
+
+    --dsr-sys-header-height: 4em;
+    --dsr-sys-footer-height: 2.2em;
+    --dsr-sys-header-buttons-height: 3.5em;
+    --dsr-sys-header-buttons-border-right: 0;
+    --dsr-sys-header-button-width: 4em;
+    --dsr-sys-header-search-height: auto;
+    --dsr-sys-header-icon-width: 2.4em;
+    --dsr-sys-header-icon-size: contain;
+    --dsr-sys-tree-border-right: var(--dsr-border);
+    --dsr-sys-tree-bullet-size: contain;
+    --dsr-sys-dialog-footer-height: 3em;
+    --dsr-sys-dialog-footer-border-top: 0;
+    --dsr-sys-dialog-input-width: auto;
+    --dsr-sys-dialog-input-margin: 0 0 0 var(--dsr-space-small);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-os]):not([data-color-scheme="light"]),
+    :root[data-os="linux"]:not([data-color-scheme="light"]) {
+        --dsr-sys-icon-color-folder: #ffd86e;
+        --dsr-sys-border: 1px solid #2f2f2f;
+        --dsr-sys-header-background: #202020;
+        --dsr-sys-header-button-background-hover: #2a2a2a;
+        --dsr-sys-tree-background-selected: #333;
+        --dsr-sys-tree-background-hover: #2a2a2a;
+        --dsr-sys-files-background-hover: #2a2a2a;
+        --dsr-sys-files-background-selected: #333;
+        --dsr-sys-footer-background: #1c1c1c;
+        --dsr-sys-dialog-background: #202020;
+        --dsr-sys-dialog-header-background: #262626;
+        --dsr-sys-dialog-input-border: 1px solid #4a4a4a;
+    }
+}
+
+:root:not([data-os])[data-color-scheme="dark"],
+:root[data-os="linux"][data-color-scheme="dark"] {
+    --dsr-sys-icon-color-folder: #ffd86e;
+    --dsr-sys-border: 1px solid #2f2f2f;
+    --dsr-sys-header-background: #202020;
+    --dsr-sys-header-button-background-hover: #2a2a2a;
+    --dsr-sys-tree-background-selected: #333;
+    --dsr-sys-tree-background-hover: #2a2a2a;
+    --dsr-sys-files-background-hover: #2a2a2a;
+    --dsr-sys-files-background-selected: #333;
+    --dsr-sys-footer-background: #1c1c1c;
+    --dsr-sys-dialog-background: #202020;
+    --dsr-sys-dialog-header-background: #262626;
+    --dsr-sys-dialog-input-border: 1px solid #4a4a4a;
+}
+
+/* --------------------------------------------------------------------------------- Windows */
+/* Values measured off Windows 11 Explorer. The light ones confirm what this repository already
+   had before the system keywords were tried: #cce8ff and #e5f3ff are still exactly right. */
+
+:root[data-os="win"] {
+    --dsr-sys-icon-color-folder: #ffd971;
+
+    --dsr-sys-border: 1px solid #e5e5e5;
+    --dsr-sys-button-border-radius: 0.25em;
+    --dsr-sys-selection-border-radius: 0.25em;
+
+    --dsr-sys-header-background: #fff;
+    --dsr-sys-header-button-background: inherit;
+    --dsr-sys-header-button-background-hover: #ececec;
+
+    --dsr-sys-tree-background: #fff;
+    /* Explorer parts company here: the tree selects with neutral grey, the list with an accent
+       tint. Same token value would look like a bug next to the real thing. */
+    --dsr-sys-tree-background-selected: #d9d9d9;
+    --dsr-sys-tree-background-hover: #ececec;
+
+    --dsr-sys-files-background-selected: #cce8ff;
+    --dsr-sys-files-background-hover: #e5f3ff;
+
+    --dsr-sys-footer-background: #fff;
+
+    --dsr-sys-dialog-overlay-background: rgba(0, 0, 0, 0.7);
+    --dsr-sys-dialog-background: #f7f7f7;
+    --dsr-sys-dialog-header-background: #fff;
+    --dsr-sys-dialog-border-radius: 0.5em;
+    --dsr-sys-dialog-input-border: 1px solid #8a8a8a;
+
+    --dsr-sys-header-height: 5em;
+    --dsr-sys-footer-height: 2em;
+    --dsr-sys-header-buttons-height: 4.5em;
+    --dsr-sys-header-buttons-border-right: var(--dsr-border);
+    --dsr-sys-header-button-width: 4.5em;
+    --dsr-sys-header-icon-width: 3em;
+    --dsr-sys-tree-bullet-size: 70% 70%;
+    --dsr-sys-dialog-footer-border-top: var(--dsr-border);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-os="win"]:not([data-color-scheme="light"]) {
+        --dsr-sys-icon-color-folder: #ffd86e;
+        --dsr-sys-border: 1px solid #2f2f2f;
+        --dsr-sys-header-background: #202020;
+        --dsr-sys-header-button-background-hover: #2a2a2a;
+        --dsr-sys-tree-background: #191919;
+        --dsr-sys-tree-background-selected: #333;
+        --dsr-sys-tree-background-hover: #2a2a2a;
+        --dsr-sys-files-background-selected: #333;
+        --dsr-sys-files-background-hover: #2a2a2a;
+        --dsr-sys-footer-background: #1c1c1c;
+        --dsr-sys-dialog-background: #202020;
+        --dsr-sys-dialog-header-background: #262626;
+        --dsr-sys-dialog-input-border: 1px solid #4a4a4a;
+    }
+}
+
+:root[data-os="win"][data-color-scheme="dark"] {
+    --dsr-sys-icon-color-folder: #ffd86e;
+    --dsr-sys-border: 1px solid #2f2f2f;
+    --dsr-sys-header-background: #202020;
+    --dsr-sys-header-button-background-hover: #2a2a2a;
+    --dsr-sys-tree-background: #191919;
+    --dsr-sys-tree-background-selected: #333;
+    --dsr-sys-tree-background-hover: #2a2a2a;
+    --dsr-sys-files-background-selected: #333;
+    --dsr-sys-files-background-hover: #2a2a2a;
+    --dsr-sys-footer-background: #1c1c1c;
+    --dsr-sys-dialog-background: #202020;
+    --dsr-sys-dialog-header-background: #262626;
+    --dsr-sys-dialog-input-border: 1px solid #4a4a4a;
+}
+
+/* ----------------------------------------------------------------------------------- macOS */
+/* Not measured against a real system - these are the values this repository shipped, kept as
+   they were. Worth redoing the same way as Windows once a macOS screenshot is available. */
+
+:root[data-os="mac"] {
+    --dsr-sys-icon-color-folder: #54c1ec;
+
+    --dsr-sys-border: 1px solid #dfe0e1;
+    --dsr-sys-button-border-radius: 0.3em;
+    --dsr-sys-selection-border-radius: 0.3em;
+
+    --dsr-sys-header-background: linear-gradient(#e6e6e6, #cfcfcf);
+    --dsr-sys-header-search-background: #fafafa;
+    --dsr-sys-header-button-background: inherit;
+    --dsr-sys-header-button-background-hover: #cce8ff;
+
+    --dsr-sys-tree-background: linear-gradient(#e6e6e6, #cfcfcf);
+    --dsr-sys-tree-background-selected: #cce8ff;
+    --dsr-sys-tree-background-hover: inherit;
+
+    --dsr-sys-files-background-selected: #c3c3c3;
+    --dsr-sys-files-background-hover: #e5f3ff;
+    --dsr-sys-files-stripe-background: #f4f5f5;
+
+    --dsr-sys-footer-background: #f5f6f7;
+
+    --dsr-sys-dialog-overlay-background: rgba(0, 0, 0, 0.3);
+    --dsr-sys-dialog-background: rgba(240, 240, 240, 1);
+    --dsr-sys-dialog-header-background: rgba(255, 255, 255, 1);
+    --dsr-sys-dialog-border-radius: 0.4em;
+
+    --dsr-sys-header-height: 3em;
+    --dsr-sys-footer-height: 2.5em;
+    --dsr-sys-header-buttons-height: 1.6em;
+    --dsr-sys-header-button-width: 3em;
+    --dsr-sys-header-search-height: 1.6em;
+    --dsr-sys-header-icon-width: 100%;
+    --dsr-sys-header-icon-size: 75% 75%;
+    --dsr-sys-tree-border-right: 0;
+    --dsr-sys-dialog-footer-height: 2em;
+    --dsr-sys-dialog-input-width: 100%;
+    --dsr-sys-dialog-input-margin: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-os="mac"]:not([data-color-scheme="light"]) {
+        --dsr-sys-border: 1px solid #535353;
+        --dsr-sys-header-background: linear-gradient(#424242, #353535);
+        --dsr-sys-header-search-background: #6c6c6c;
+        --dsr-sys-header-button-background: #6c6c6c;
+        --dsr-sys-header-button-background-hover: #777;
+        --dsr-sys-tree-background: #323232;
+        --dsr-sys-tree-background-selected: #777;
+        --dsr-sys-files-background-hover: #4d4d4d;
+        --dsr-sys-files-background-selected: #777;
+        --dsr-sys-files-stripe-background: #292929;
+        --dsr-sys-footer-background: linear-gradient(#424242, #343434);
+        --dsr-sys-dialog-background: #323232;
+        --dsr-sys-dialog-header-background: linear-gradient(#414141, #363636);
+    }
+}
+
+:root[data-os="mac"][data-color-scheme="dark"] {
+    --dsr-sys-border: 1px solid #535353;
+    --dsr-sys-header-background: linear-gradient(#424242, #353535);
+    --dsr-sys-header-search-background: #6c6c6c;
+    --dsr-sys-header-button-background: #6c6c6c;
+    --dsr-sys-header-button-background-hover: #777;
+    --dsr-sys-tree-background: #323232;
+    --dsr-sys-tree-background-selected: #777;
+    --dsr-sys-files-background-hover: #4d4d4d;
+    --dsr-sys-files-background-selected: #777;
+    --dsr-sys-files-stripe-background: #292929;
+    --dsr-sys-footer-background: linear-gradient(#424242, #343434);
+    --dsr-sys-dialog-background: #323232;
+    --dsr-sys-dialog-header-background: linear-gradient(#414141, #363636);
+}
+
+/* --------------------------------------------------------------- public tokens, 0,1,0 exactly */
+
+:root {
+    --dsr-background: var(--dsr-sys-background);
+    --dsr-text-color: var(--dsr-sys-text-color);
+    --dsr-text-color-selected: var(--dsr-sys-text-color-selected);
+    --dsr-icon-color: var(--dsr-sys-text-color);
+    --dsr-icon-color-disabled: var(--dsr-sys-icon-color-disabled);
+    --dsr-icon-color-folder: var(--dsr-sys-icon-color-folder);
+
+    --dsr-space: 0.5em;
+    --dsr-space-small: 0.3em;
+
+    --dsr-border: var(--dsr-sys-border);
+    --dsr-button-border-radius: var(--dsr-sys-button-border-radius);
+    --dsr-selection-border-radius: var(--dsr-sys-selection-border-radius);
+
+    /* header */
+    --dsr-header-background: var(--dsr-sys-header-background);
+    --dsr-header-height: var(--dsr-sys-header-height);
+    --dsr-header-search-background: var(--dsr-sys-header-search-background);
+    --dsr-header-search-height: var(--dsr-sys-header-search-height);
+    --dsr-header-search-text-color: var(--dsr-sys-header-search-text-color);
+    --dsr-header-button-background: var(--dsr-sys-header-button-background);
+    --dsr-header-button-background-hover: var(--dsr-sys-header-button-background-hover);
+    --dsr-header-button-width: var(--dsr-sys-header-button-width);
+    --dsr-header-buttons-border-right: var(--dsr-sys-header-buttons-border-right);
+    --dsr-header-buttons-height: var(--dsr-sys-header-buttons-height);
+    --dsr-header-icon-size: var(--dsr-sys-header-icon-size);
+    --dsr-header-icon-width: var(--dsr-sys-header-icon-width);
+
+    /*.dsr-folders */
+    --dsr-tree-background: var(--dsr-sys-tree-background);
+    --dsr-tree-background-hover: var(--dsr-sys-tree-background-hover);
+    --dsr-tree-background-selected: var(--dsr-sys-tree-background-selected);
+    --dsr-tree-border-right: var(--dsr-sys-tree-border-right);
+    --dsr-tree-bullet-size: var(--dsr-sys-tree-bullet-size);
+
+    /*.dsr-files */
+    --dsr-files-background-hover: var(--dsr-sys-files-background-hover);
+    --dsr-files-background-selected: var(--dsr-sys-files-background-selected);
+    --dsr-files-stripe-background: var(--dsr-sys-files-stripe-background);
+
+    /* footer */
+    --dsr-footer-background: var(--dsr-sys-footer-background);
+    --dsr-footer-height: var(--dsr-sys-footer-height);
+
+    /* dialogs */
+    --dsr-dialog-background: var(--dsr-sys-dialog-background);
+    --dsr-dialog-border-radius: var(--dsr-sys-dialog-border-radius);
+    --dsr-dialog-footer-border-top: var(--dsr-sys-dialog-footer-border-top);
+    --dsr-dialog-footer-height: var(--dsr-sys-dialog-footer-height);
+    --dsr-dialog-header-background: var(--dsr-sys-dialog-header-background);
+    --dsr-dialog-input-background: var(--dsr-sys-dialog-input-background);
+    --dsr-dialog-input-border: var(--dsr-sys-dialog-input-border);
+    --dsr-dialog-input-color: var(--dsr-sys-dialog-input-color);
+    --dsr-dialog-input-margin: var(--dsr-sys-dialog-input-margin);
+    --dsr-dialog-input-width: var(--dsr-sys-dialog-input-width);
+    --dsr-dialog-overlay-background: var(--dsr-sys-dialog-overlay-background);
+    --dsr-dialog-text-color: var(--dsr-sys-dialog-text-color);
+}
+
+/* Narrow viewports shrink the buttons on every system. It stays a token override rather than a
+   rule so the structure layer keeps no breakpoint of its own. */
+@media screen and (max-width: 400px) {
+    :root {
+        --dsr-header-button-width: 3em;
+    }
+}

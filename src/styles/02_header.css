@@ -1,85 +1,152 @@
-.header {
+.dsr-header {
     grid-area: header;
     display: flex;
     flex-direction: row;
     align-items: center;
-    background: var(--header-background);
-    border-bottom: var(--border);
+    background: var(--dsr-header-background);
+    border-bottom: var(--dsr-border);
 }
 
-.header__search {
+.dsr-header-search {
     display: flex;
     align-items: center;
-    margin: 0 var(--space) 0 auto;
+    height: var(--dsr-header-search-height);
+    margin: 0 var(--dsr-space) 0 auto;
+    /* the button groups ahead of it are fixed width, so the field has to be the one that gives
+       way - without this it keeps its default size and runs off the end of a narrow header */
+    min-width: 0;
 }
 
-.header__search label {
+.dsr-header-search label {
     color: transparent;
-    border: var(--border);
-    border-radius: var(--button-border-radius);
-    background: var(--header-search-background);
+    border: var(--dsr-border);
+    border-radius: var(--dsr-button-border-radius);
+    background: var(--dsr-header-search-background);
     height: 1.8em;
+    max-width: 100%;
+    /* a flex item will not shrink past its content unless min-width says so */
+    min-width: 0;
     display: flex;
     align-content: center;
 }
 
-.header__search input {
+.dsr-header-search input {
     border: 0;
-    background: var(--header-search-background);
-    color: var(--header-search-text-color);
+    background: var(--dsr-header-search-background);
+    color: var(--dsr-header-search-text-color);
     height: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-.header__search input:focus {
+.dsr-header-search input:focus {
     outline: none;
 }
 
-.header__search .icon {
+.dsr-header-search .dsr-icon {
     display: inline-block;
     width: 1.8em;
     height: 100%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 60% 60%;
+    flex: 0 0 auto;
 }
 
-.header__buttons {
+.dsr-header-buttons {
     display: flex;
     align-items: center;
-    height: 4.5em;
-    padding: 0 var(--space);
+    height: var(--dsr-header-buttons-height);
+    padding: 0 var(--dsr-space);
+    border-right: var(--dsr-header-buttons-border-right);
+    /* nine fixed-width buttons plus the search field are wider than a narrow embed, and what
+       overflows is whatever comes last - so let the groups give way instead */
+    min-width: 0;
 }
 
-.header__buttons button {
-    width: 4.5em;
-    height: 100%;
+.dsr-header-buttons button {
     display: flex;
     align-items: center;
     flex-direction: column-reverse;
-    gap: var(--space);
+    gap: var(--dsr-space);
+    width: var(--dsr-header-button-width);
+    /* may give way when the header is narrow, but never below the icon: on macOS the only
+       content is an icon sized 100%, which contributes no minimum of its own */
+    flex-shrink: 1;
+    min-width: 1.8em;
+    height: 100%;
     border: 0;
     padding: 0;
-    margin-right: var(--space-small);
-    background: var(--header-button-background);
-    border-radius: var(--button-border-radius);
+    margin-right: var(--dsr-space-small);
+    background: var(--dsr-header-button-background);
+    border-radius: var(--dsr-button-border-radius);
 }
 
-.header button:hover {
-    background-color: var(--header-button-background-hover);
+.dsr-header button:hover {
+    background-color: var(--dsr-header-button-background-hover);
     border: 0;
-    outline: var(--border);
+    outline: var(--dsr-border);
 }
-.header button span {
+
+.dsr-header button span {
     display: block;
     height: 2em;
     font-size: 87%;
 }
 
-.header button span.icon {
+.dsr-header button span.dsr-icon {
     display: block;
-    width: 3em;
+    width: var(--dsr-header-icon-width);
     height: 3em;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
+}
+
+/* Icons are masks, not images: the colour comes from a token, so overriding it reaches them too.
+   The drawings themselves are tokens as well - see 00_icons.css. */
+.dsr-header .dsr-icon {
+    background-color: var(--dsr-icon-color, currentColor);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: var(--dsr-header-icon-size);
+}
+
+.dsr-header button:disabled .dsr-icon {
+    background-color: var(--dsr-icon-color-disabled);
+}
+
+.dsr-header button[data-action="copy"] .dsr-icon {
+    mask-image: var(--dsr-icon-copy);
+}
+
+.dsr-header button[data-action="delete"] .dsr-icon {
+    mask-image: var(--dsr-icon-delete);
+}
+
+.dsr-header button[data-action="list"] .dsr-icon {
+    mask-image: var(--dsr-icon-list);
+}
+
+.dsr-header button[data-action="mkdir"] .dsr-icon {
+    mask-image: var(--dsr-icon-new-folder);
+}
+
+.dsr-header button[data-action="move"] .dsr-icon {
+    mask-image: var(--dsr-icon-move);
+}
+
+.dsr-header button[data-action="reload"] .dsr-icon {
+    mask-image: var(--dsr-icon-reload);
+}
+
+.dsr-header button[data-action="rename"] .dsr-icon {
+    mask-image: var(--dsr-icon-rename);
+}
+
+.dsr-header button[data-action="tiles"] .dsr-icon {
+    mask-image: var(--dsr-icon-tiles);
+}
+
+.dsr-header button[data-action="upload"] .dsr-icon {
+    mask-image: var(--dsr-icon-upload);
+}
+
+.dsr-header-search .dsr-icon {
+    mask-image: var(--dsr-icon-search);
+    mask-size: 60% 60%;
 }

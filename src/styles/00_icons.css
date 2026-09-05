@@ -1,0 +1,25 @@
+/* Every icon inlined exactly once, as a token.
+ *
+ * Two payoffs. folder.svg is referenced from the tree, the file list and the copy dialog, so
+ * naming svg-load() at each site would embed it three times - and the build duplicates every
+ * mask declaration into a -webkit- copy for Safari 13.1, which would double it again. A var()
+ * reference costs nothing on either count.
+ *
+ * The second payoff is for integrators: swapping one icon is a single declaration, not a fork
+ * of the whole stylesheet. */
+
+:root {
+    --dsr-icon-arrow: svg-load("../icons/arrow.svg");
+    --dsr-icon-copy: svg-load("../icons/copy.svg");
+    --dsr-icon-delete: svg-load("../icons/delete.svg");
+    --dsr-icon-file: svg-load("../icons/file.svg");
+    --dsr-icon-folder: svg-load("../icons/folder.svg");
+    --dsr-icon-list: svg-load("../icons/list.svg");
+    --dsr-icon-move: svg-load("../icons/move.svg");
+    --dsr-icon-new-folder: svg-load("../icons/new-folder.svg");
+    --dsr-icon-reload: svg-load("../icons/reload.svg");
+    --dsr-icon-rename: svg-load("../icons/rename.svg");
+    --dsr-icon-search: svg-load("../icons/search.svg");
+    --dsr-icon-tiles: svg-load("../icons/tiles.svg");
+    --dsr-icon-upload: svg-load("../icons/upload.svg");
+}

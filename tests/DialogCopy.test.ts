@@ -24,11 +24,13 @@ describe("DialogCopy", () => {
         new DialogCopy(dosieroMock, false);
 
         const liTarget = dosieroMock.document.querySelector(
-            '.dialog__body li[data-storage="local"][data-path="folder"]',
+            '.dsr-dialog-body li[data-storage="local"][data-path="folder"]',
         ) as HTMLInputElement;
         expect(liTarget).toBeTruthy();
 
-        const button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+        const button = dosieroMock.document.querySelector(
+            '.dsr-dialog-footer button[type="submit"]',
+        ) as HTMLButtonElement;
         expect(button).toBeTruthy();
         expect(button.innerText).toEqual("buttonCopy");
         expect(button.disabled).toBeTruthy();
@@ -38,19 +40,21 @@ describe("DialogCopy", () => {
         new DialogCopy(dosieroMock, false);
 
         const liTarget = dosieroMock.document.querySelector(
-                '.dialog__body li[data-storage="local"][data-path="folder"]',
+                '.dsr-dialog-body li[data-storage="local"][data-path="folder"]',
             ) as HTMLLIElement,
             liTargetSubFolder = dosieroMock.document.querySelector(
-                '.dialog__body li[data-storage="local"][data-path="folder/subfolder"]',
+                '.dsr-dialog-body li[data-storage="local"][data-path="folder/subfolder"]',
             ) as HTMLLIElement,
-            button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+            button = dosieroMock.document.querySelector(
+                '.dsr-dialog-footer button[type="submit"]',
+            ) as HTMLButtonElement;
 
         expect(button.disabled).toBeTruthy();
         liTarget.dispatchEvent(new Event("click"));
-        expect(liTarget.classList.contains(CssSelectors.DIALOG_ITEM_SELECTED)).toBeTruthy();
+        expect(liTarget.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
         liTargetSubFolder.dispatchEvent(new Event("click"));
-        expect(liTargetSubFolder.classList.contains(CssSelectors.DIALOG_ITEM_SELECTED)).toBeTruthy();
-        expect(liTarget.classList.contains(CssSelectors.DIALOG_ITEM_SELECTED)).toBeFalsy();
+        expect(liTargetSubFolder.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(liTarget.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
         expect(button.disabled).toBeFalsy();
 
         const handler = jest.fn();

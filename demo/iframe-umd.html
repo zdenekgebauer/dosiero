@@ -3,7 +3,6 @@
     <head>
         <meta charset="utf-8" />
         <title>Dosiero demo</title>
-        <script src="../live.js"></script>
     </head>
     <body>
         <h1>Dosiero in iframe</h1>
@@ -16,8 +15,8 @@
                     //minimal setup
                     mode: Dosiero.MODE_IFRAME,
                     iframe: document.getElementById("iframe1"),
-                    //assetsUrl: 'https://dosiero.local/dist/',
-                    endpoint: "https://dosiero-test.local/",
+                    assetsUrl: "../dist/",
+                    endpoint: "http://localhost:10001/demo/endpoint",
                 });
             });
         </script>

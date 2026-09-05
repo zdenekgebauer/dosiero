@@ -1,61 +1,88 @@
-.files {
+.dsr-files {
     grid-area: files;
-    grid-gap: var(--space);
+    grid-gap: var(--dsr-space);
     display: flex;
     overflow: auto;
 }
 
-.file {
+.dsr-file {
     display: grid;
 }
-.file:hover {
-    background-color: var(--files-background-hover);
+.dsr-file:hover {
+    background-color: var(--dsr-files-background-hover);
 }
 
-.file.selected {
-    background-color: var(--files-background-selected);
+.dsr-file.dsr-selected {
+    background-color: var(--dsr-files-background-selected);
+    color: var(--dsr-text-color-selected);
+    border-radius: var(--dsr-selection-border-radius);
 }
 
-.file__name {
+.dsr-file-name {
     grid-area: name;
     user-select: none;
 }
 
-.file__image {
+.dsr-file-image {
     grid-area: image;
 }
 
-.file__size {
+/* No thumbnail: the placeholder is a mask on the container, so the empty <img> goes away. */
+.dsr-icon-file,
+.dsr-icon-folder {
+    /* the <img> below is hidden, so the box would otherwise collapse and paint nothing */
+    min-height: 1.2em;
+    background-color: var(--dsr-icon-color, currentColor);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.dsr-icon-file img,
+.dsr-icon-folder img {
+    display: none;
+}
+
+.dsr-icon-file {
+    mask-image: var(--dsr-icon-file);
+}
+
+.dsr-icon-folder {
+    mask-image: var(--dsr-icon-folder);
+    background-color: var(--dsr-icon-color-folder);
+}
+
+.dsr-file-size {
     grid-area: size;
     user-select: none;
 }
 
-.files.list {
+.dsr-files-list {
     flex-direction: column;
 }
 
-.files.list .file {
+.dsr-files-list .dsr-file {
     height: 1.5em;
     display: grid;
-    grid-template-columns: 1.5em auto 8.5em 4.2em;
+    grid-template-columns: 1.5em auto 10.5em 4.2em;
     grid-template-areas: "image name modified size";
     align-items: center;
-    grid-column-gap: var(--space);
+    grid-column-gap: var(--dsr-space);
 }
 
-.files.list .file__image {
+.dsr-files-list .dsr-file-image {
     grid-area: image;
     display: flex;
     justify-content: center;
 }
 
-.files.list .file__image img {
+.dsr-files-list .dsr-file-image img {
     max-width: 100%;
     max-height: 100%;
     object-fit: scale-down;
 }
 
-.files.list .file__name {
+.dsr-files-list .dsr-file-name {
     grid-area: name;
     width: 100%;
     overflow: hidden;
@@ -63,66 +90,73 @@
     text-overflow: ellipsis;
 }
 
-.files.list .file__size {
+.dsr-files-list .dsr-file:nth-child(even) {
+    background: var(--dsr-files-stripe-background);
+}
+
+.dsr-files-list .dsr-file-size {
     grid-area: size;
     text-align: right;
 }
 
-.files.list .file__modified {
+/* the row is a fixed 1.5em, so a wrapped date overlaps the next one - locales differ enough in
+   date length (en-US "3/26/2020 7:43:12 PM") that this has to be stated, not left to fit */
+.dsr-files-list .dsr-file-modified {
     grid-area: modified;
     text-align: right;
-    min-width: 9.5em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 @media screen and (max-width: 400px) {
-    .files.list .file__modified {
+    .dsr-files-list .dsr-file-modified {
         width: 5em;
-        min-width: unset;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 }
 
-.files.tiles {
+.dsr-files-tiles {
     flex-flow: row wrap;
     align-content: flex-start;
     text-align: center;
 }
 
-.files.tiles .file {
+.dsr-files-tiles .dsr-file {
     width: 6em;
     height: 8em;
     grid-template-rows: 1fr 2em;
     grid-template-areas: "image" "name";
 }
 
-.files.tiles .file__image {
+.dsr-files-tiles .dsr-file-image {
     width: 100%;
     height: 100%;
     display: flex;
     justify-content: center;
 }
 
-.files.tiles img {
+.dsr-files-tiles img {
     width: 100%;
     object-fit: scale-down;
 }
 
-.files.tiles .file__size,
-.files.tiles .file__modified {
+.dsr-files-tiles .dsr-file-size,
+.dsr-files-tiles .dsr-file-modified {
     display: none;
 }
 
-.files.tiles .file__name {
-    margin: 0 var(--space-small);
+.dsr-files-tiles .dsr-file-name {
+    margin: 0 var(--dsr-space-small);
     overflow: hidden;
     text-overflow: ellipsis;
     clamp: 2;
 }
 
 @media screen and (max-width: 400px) {
-    .files.tiles .file {
+    .dsr-files-tiles .dsr-file {
         width: 4em;
         height: 5em;
         grid-template-rows: 1fr 1.5em;

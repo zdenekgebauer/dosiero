@@ -11,7 +11,7 @@ export default class BoxFolders {
     constructor(app: Dosiero, box: HTMLElement) {
         this.app = app;
         this.box = box;
-        this.box.classList.add("folders");
+        this.box.classList.add(CssSelectors.FOLDERS);
         this.app.document.addEventListener(Events.STORAGES_ALL_LOADED, this);
         this.app.document.addEventListener(Events.STORAGE_SINGLE_LOADED, this);
         this.app.document.addEventListener(Events.FOLDER_SELECT, this);
@@ -78,7 +78,7 @@ export default class BoxFolders {
         for (let i = 0; i < tree.length; i++) {
             const li = this.app.document.createElement("li");
             li.dataset.path = tree[i].path;
-            li.classList.add("collapsed");
+            li.classList.add(CssSelectors.COLLAPSED);
             li.appendChild(this.renderFolderElement(storage, tree[i]));
             if (tree[i].hasChildren()) {
                 li.appendChild(this.renderSubTree(storage, tree[i].folders, ++level));
@@ -111,15 +111,15 @@ export default class BoxFolders {
         });
         if (treeItem.hasChildren()) {
             bulletElement.dataset.action = "collapse";
-            bulletElement.classList.add("has-children");
+            bulletElement.classList.add(CssSelectors.HAS_CHILDREN);
             bulletElement.addEventListener("click", (event) => {
                 event.stopPropagation();
                 const parentLi = bulletElement.closest("li") as HTMLLIElement,
-                    isCollapsed = parentLi.classList.contains(CssSelectors.TREE_ITEM_COLLAPSED);
+                    isCollapsed = parentLi.classList.contains(CssSelectors.COLLAPSED);
                 if (isCollapsed) {
-                    parentLi.classList.remove(CssSelectors.TREE_ITEM_COLLAPSED);
+                    parentLi.classList.remove(CssSelectors.COLLAPSED);
                 } else {
-                    parentLi.classList.add(CssSelectors.TREE_ITEM_COLLAPSED);
+                    parentLi.classList.add(CssSelectors.COLLAPSED);
                 }
             });
         }
@@ -129,14 +129,14 @@ export default class BoxFolders {
     }
 
     private markSelectedFolders(storage: string, path: string) {
-        this.box.querySelectorAll<HTMLLIElement>("." + CssSelectors.ACTIVE_FOLDER).forEach((element) => {
-            element.classList.remove(CssSelectors.ACTIVE_FOLDER);
+        this.box.querySelectorAll<HTMLLIElement>("." + CssSelectors.ACTIVE).forEach((element) => {
+            element.classList.remove(CssSelectors.ACTIVE);
         });
         const selected = this.box.querySelector<HTMLLIElement>(
             '[data-storage="' + storage + '"] [data-path="' + path + '"]',
         );
         if (selected) {
-            selected.classList.add(CssSelectors.ACTIVE_FOLDER);
+            selected.classList.add(CssSelectors.ACTIVE);
         }
     }
 }

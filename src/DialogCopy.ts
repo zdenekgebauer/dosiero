@@ -17,7 +17,7 @@ export default class DialogCopy extends Dialog {
 
     constructor(app: Dosiero, move: boolean) {
         super(app);
-        this.dialog.classList.add("copy");
+        this.dialog.classList.add(CssSelectors.DIALOG_COPY);
         this.move = move;
 
         this.header.innerText = this.app.translate(this.move ? "headerMove" : "headerCopy");
@@ -37,10 +37,10 @@ export default class DialogCopy extends Dialog {
                 this.targetStorage = liTarget.dataset.storage!;
                 this.targetPath = liTarget.dataset.path!;
                 button.disabled = false;
-                this.panelBody.querySelectorAll("." + CssSelectors.DIALOG_ITEM_SELECTED).forEach((element) => {
-                    element.classList.remove(CssSelectors.DIALOG_ITEM_SELECTED);
+                this.panelBody.querySelectorAll("." + CssSelectors.SELECTED).forEach((element) => {
+                    element.classList.remove(CssSelectors.SELECTED);
                 });
-                liTarget.classList.add(CssSelectors.DIALOG_ITEM_SELECTED);
+                liTarget.classList.add(CssSelectors.SELECTED);
             });
 
             ulTargets.appendChild(liTarget);

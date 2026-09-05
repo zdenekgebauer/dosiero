@@ -34,14 +34,14 @@ describe("DialogUpload", () => {
         const upload2 = spyUploadStart.mock.calls[1][0].detail;
 
         const buttonClose = dosieroMock.document.querySelector(
-            '.dialog__footer button[type="reset"]',
+            '.dsr-dialog-footer button[type="reset"]',
         ) as HTMLButtonElement;
         expect(buttonClose.innerText).toEqual("buttonUploadAbortAll");
-        const trs = dosieroMock.document.querySelectorAll(".dialog__body tr");
+        const trs = dosieroMock.document.querySelectorAll(".dsr-dialog-body tr");
         expect(trs.length).toEqual(2);
 
         const spanProgress = dosieroMock.document.querySelector(
-            '[data-upload="' + upload1.uploadId + '"] span.progress',
+            '[data-upload="' + upload1.uploadId + '"] span.dsr-upload-progress-value',
         ) as HTMLSpanElement;
 
         dosieroMock.document.dispatchEvent(
@@ -99,8 +99,8 @@ describe("DialogUpload", () => {
         new DialogUpload(dosieroMock, fileList);
         expect(spyUploadStart).toHaveBeenCalled();
         const upload1 = spyUploadStart.mock.calls[0][0].detail;
-        const buttonClose = document.querySelector('.dialog__footer button[type="reset"]') as HTMLButtonElement;
-        const tdResult = document.querySelector('.dialog__body [data-col="result"]') as HTMLTableCellElement;
+        const buttonClose = document.querySelector('.dsr-dialog-footer button[type="reset"]') as HTMLButtonElement;
+        const tdResult = document.querySelector('.dsr-dialog-body [data-col="result"]') as HTMLTableCellElement;
         const buttonAbort = tdResult.querySelector("button") as HTMLButtonElement;
         buttonAbort.dispatchEvent(new MouseEvent("click"));
 
@@ -132,8 +132,8 @@ describe("DialogUpload", () => {
         new DialogUpload(dosieroMock, fileList);
         expect(spyUploadStart).toHaveBeenCalled();
         const upload1 = spyUploadStart.mock.calls[0][0].detail;
-        const buttonClose = document.querySelector('.dialog__footer button[type="reset"]') as HTMLButtonElement;
-        const tdResult = document.querySelector('.dialog__body [data-col="result"]') as HTMLTableCellElement;
+        const buttonClose = document.querySelector('.dsr-dialog-footer button[type="reset"]') as HTMLButtonElement;
+        const tdResult = document.querySelector('.dsr-dialog-body [data-col="result"]') as HTMLTableCellElement;
 
         upload1.resolved = true;
         dosieroMock.document.dispatchEvent(new CustomEvent(Events.UPLOAD_ERROR, {detail: {upload: upload1}}));

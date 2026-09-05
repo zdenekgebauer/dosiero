@@ -1,3 +1,4 @@
+import {CssSelectors} from "./CssSelectors";
 import {FileData} from "./FileData";
 import {Events} from "./Events";
 import Utils from "./Utils";
@@ -10,13 +11,15 @@ export default class BoxFiles {
     private files: Array<FileData> = [];
     private lastSelectedIndex: number = -1;
     private filterFileName: string = "";
+    /* config values for `filesAs`, deliberately not the class names - those are
+       CssSelectors.FILES_LIST / FILES_TILES and may be renamed independently */
     static readonly MODE_FILES_TILES = "tiles";
     static readonly MODE_FILES_LIST = "list";
 
     constructor(app: Dosiero, box: HTMLElement, displayMode: string) {
         this.app = app;
         this.box = box;
-        this.box.classList.add("files");
+        this.box.classList.add(CssSelectors.FILES);
         this.setMode(displayMode);
 
         this.box.addEventListener("drop", (event) => {
@@ -80,27 +83,27 @@ export default class BoxFiles {
         filteredItems.forEach((file) => {
             const fileElement = this.app.document.createElement("div");
             fileElement.dataset.file = file.name;
-            fileElement.classList.add("file");
+            fileElement.classList.add(CssSelectors.FILE);
             const fileNameElement = this.app.document.createElement("div");
             fileNameElement.textContent = file.name;
-            fileNameElement.classList.add("file__name");
+            fileNameElement.classList.add(CssSelectors.FILE_NAME);
             fileElement.appendChild(fileNameElement);
             if (file.isRegularFile()) {
                 const fileSizeElement = this.app.document.createElement("div");
                 fileSizeElement.textContent = Utils.formatSize(file.size);
-                fileSizeElement.classList.add("file__size");
+                fileSizeElement.classList.add(CssSelectors.FILE_SIZE);
                 fileElement.appendChild(fileSizeElement);
             }
 
             const fileImageContainerElement = this.app.document.createElement("div");
-            fileImageContainerElement.classList.add("file__image");
+            fileImageContainerElement.classList.add(CssSelectors.FILE_IMAGE);
             const fileImageElement = this.app.document.createElement("img");
             if (file.thumbnail) {
                 fileImageElement.src = file.thumbnail.toString();
             } else if (file.isDir()) {
-                fileImageContainerElement.classList.add("ico-folder");
+                fileImageContainerElement.classList.add(CssSelectors.ICON_FOLDER);
             } else {
-                fileImageContainerElement.classList.add("ico-file");
+                fileImageContainerElement.classList.add(CssSelectors.ICON_FILE);
             }
 
             fileImageContainerElement.appendChild(fileImageElement);
@@ -108,7 +111,7 @@ export default class BoxFiles {
 
             const modifiedElement = this.app.document.createElement("div");
             modifiedElement.innerText = Utils.formatDate(file.modified);
-            modifiedElement.classList.add("file__modified");
+            modifiedElement.classList.add(CssSelectors.FILE_MODIFIED);
             fileElement.appendChild(modifiedElement);
 
             fileElement.addEventListener("click", (event) => {
@@ -151,12 +154,12 @@ export default class BoxFiles {
 
     private setMode(mode: string) {
         if (mode === BoxFiles.MODE_FILES_LIST) {
-            this.box.classList.remove(BoxFiles.MODE_FILES_TILES);
-            this.box.classList.add(BoxFiles.MODE_FILES_LIST);
+            this.box.classList.remove(CssSelectors.FILES_TILES);
+            this.box.classList.add(CssSelectors.FILES_LIST);
             return;
         }
-        this.box.classList.remove(BoxFiles.MODE_FILES_LIST);
-        this.box.classList.add(BoxFiles.MODE_FILES_TILES);
+        this.box.classList.remove(CssSelectors.FILES_LIST);
+        this.box.classList.add(CssSelectors.FILES_TILES);
     }
 
     private onSelectFile(selectedFileName: string, ctrlKey: boolean, shiftKey: boolean) {
@@ -180,24 +183,24 @@ export default class BoxFiles {
             }
             boxes.forEach((boxFile, index) => {
                 if (index >= indexStart && index <= indexEnd) {
-                    boxFile.classList.add("selected");
+                    boxFile.classList.add(CssSelectors.SELECTED);
                 } else {
-                    boxFile.classList.remove("selected");
+                    boxFile.classList.remove(CssSelectors.SELECTED);
                 }
             });
         } else if (ctrlKey) {
             const clickedFile = this.box.querySelector('[data-file="' + selectedFileName + '"]') as HTMLElement;
-            if (clickedFile.classList.contains("selected")) {
-                clickedFile.classList.remove("selected");
+            if (clickedFile.classList.contains(CssSelectors.SELECTED)) {
+                clickedFile.classList.remove(CssSelectors.SELECTED);
             } else {
-                clickedFile.classList.add("selected");
+                clickedFile.classList.add(CssSelectors.SELECTED);
             }
         } else {
             boxes.forEach((boxFile) => {
                 if (boxFile.dataset.file === selectedFileName) {
-                    boxFile.classList.add("selected");
+                    boxFile.classList.add(CssSelectors.SELECTED);
                 } else {
-                    boxFile.classList.remove("selected");
+                    boxFile.classList.remove(CssSelectors.SELECTED);
                 }
             });
         }
@@ -206,7 +209,7 @@ export default class BoxFiles {
         // filter selected files
         const selectedNames: string[] = [];
         Array.prototype.map.call(boxes, (box) => {
-            if (box.classList.contains("selected")) {
+            if (box.classList.contains(CssSelectors.SELECTED)) {
                 selectedNames.push(box.dataset.file);
             }
         });

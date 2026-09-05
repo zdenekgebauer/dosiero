@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Dosiero theme matrix</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font:
+                    13px/1.4 system-ui,
+                    sans-serif;
+                background: #8a8a8a;
+                color: #111;
+            }
+            h1 {
+                font-size: 1.2rem;
+                margin: 0 0 0.25rem;
+            }
+            p.note {
+                margin: 0 0 1rem;
+                max-width: 70ch;
+            }
+            /* two columns: at three, a cell is narrower than Dosiero needs on a 1080p screen and
+               the right-hand buttons fall outside the frame */
+            .matrix {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(420px, 1fr));
+                gap: 1rem;
+            }
+            figure {
+                margin: 0;
+                background: #fff;
+                border: 1px solid #5a5a5a;
+            }
+            figcaption {
+                padding: 0.35rem 0.5rem;
+                background: #2b2b2b;
+                color: #fff;
+                font-weight: 600;
+            }
+            iframe {
+                display: block;
+                width: 100%;
+                height: 320px;
+                border: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Dosiero theme matrix</h1>
+        <p class="note">
+            Every cell is a separate instance in its own iframe, so the page also demonstrates that the appearance
+            options are per instance: no cell may influence its neighbours. The last cell overrides the look through
+            <code>styles</code> alone, without forking the supplied stylesheets.
+        </p>
+
+        <div class="matrix" id="matrix"></div>
+
+        <script type="module">
+            import {Dosiero} from "../dist/dosiero.esm.js";
+
+            const OPERATING_SYSTEMS = ["auto", "win", "mac", "linux"];
+            const COLOR_SCHEMES = ["auto", "light", "dark"];
+
+            /* Only the tokens are touched - no rule of the supplied stylesheets is copied. */
+            const OVERRIDE = `
+                :root {
+                    --dsr-background: #10182a;
+                    --dsr-text-color: #e6edff;
+                    --dsr-icon-color: #7aa2ff;
+                    --dsr-header-background: #0b1120;
+                    --dsr-tree-background: #0b1120;
+                    --dsr-tree-background-selected: #2b4c9b;
+                    --dsr-files-background-selected: #2b4c9b;
+                    --dsr-files-background-hover: #1b2740;
+                    --dsr-footer-background: #0b1120;
+                    --dsr-border: 1px solid #2b3a5c;
+                    --dsr-button-border-radius: 0.4em;
+                }
+            `;
+
+            const cells = [];
+            for (const os of OPERATING_SYSTEMS) {
+                for (const colorScheme of COLOR_SCHEMES) {
+                    cells.push({label: `os: ${os} · colorScheme: ${colorScheme}`, config: {os, colorScheme}});
+                }
+            }
+            cells.push({label: "styles override (os: auto · colorScheme: auto)", config: {styles: OVERRIDE}});
+
+            const matrix = document.getElementById("matrix");
+            document.addEventListener("DOMContentLoaded", () => {
+                cells.forEach((cell, index) => {
+                    const figure = document.createElement("figure");
+                    const caption = document.createElement("figcaption");
+                    caption.textContent = cell.label;
+                    const iframe = document.createElement("iframe");
+                    iframe.dataset.cell = String(index);
+                    figure.appendChild(caption);
+                    figure.appendChild(iframe);
+                    matrix.appendChild(figure);
+
+                    new Dosiero({
+                        mode: Dosiero.MODE_IFRAME,
+                        iframe: iframe,
+                        endpoint: location.origin + "/demo/endpoint",
+                        assetsUrl: "../dist/",
+                        ...cell.config,
+                    });
+                });
+            });
+        </script>
+    </body>
+</html>

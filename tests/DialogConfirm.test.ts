@@ -17,12 +17,12 @@ describe("DialogConfirm", () => {
 
         new DialogConfirm(dosieroMock, ["message1", "message2"], [button]);
 
-        const body = dosieroMock.document.querySelector(".dialog__body")?.innerHTML as string;
+        const body = dosieroMock.document.querySelector(".dsr-dialog-body")?.innerHTML as string;
         expect(body).toContain("message1");
         expect(body).toContain("message2");
 
         const allButtons: Array<HTMLButtonElement> = Array.from(
-                dosieroMock.document.querySelectorAll(".dialog__footer button"),
+                dosieroMock.document.querySelectorAll(".dsr-dialog-footer button"),
             ),
             customButton = allButtons.filter((e) => e.innerText === "custom button");
 

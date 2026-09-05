@@ -13,10 +13,12 @@ describe("DialogMkDir", () => {
     test("create instance", () => {
         new DialogMkDir(dosieroMock);
 
-        const input = dosieroMock.document.querySelector('.dialog__body input[type="text"]') as HTMLInputElement;
+        const input = dosieroMock.document.querySelector('.dsr-dialog-body input[type="text"]') as HTMLInputElement;
         expect(input).toBeTruthy();
 
-        const button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+        const button = dosieroMock.document.querySelector(
+            '.dsr-dialog-footer button[type="submit"]',
+        ) as HTMLButtonElement;
         expect(button).toBeTruthy();
         expect(button.innerText).toEqual("buttonCreate");
         expect(button.disabled).toBeTruthy();
@@ -25,8 +27,10 @@ describe("DialogMkDir", () => {
     it("must trigger event with new folder ", () => {
         new DialogMkDir(dosieroMock);
 
-        const input = dosieroMock.document.querySelector('.dialog__body input[type="text"]') as HTMLInputElement;
-        const button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+        const input = dosieroMock.document.querySelector('.dsr-dialog-body input[type="text"]') as HTMLInputElement;
+        const button = dosieroMock.document.querySelector(
+            '.dsr-dialog-footer button[type="submit"]',
+        ) as HTMLButtonElement;
 
         input.value = "new/folder\\with*name";
         input.dispatchEvent(new Event("input"));

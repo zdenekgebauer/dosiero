@@ -15,7 +15,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.4.0",
     "eslint": "^10.9.1",
     "eslint-config-prettier": "^10.1.8",
     "jest": "^30.5.0",
@@ -35,15 +37,19 @@
     "build:lib": "vite build --mode development && vite build --mode production",
     "build:themes": "vite build --config vite.config.themes.mts --mode development && vite build --config vite.config.themes.mts --mode production",
     "start": "vite",
+    "docs:css": "node scripts/generate-css-reference.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
-    "coverage": "jest --coverage=true"
+    "coverage": "jest --coverage=true",
+    "test:visual": "npm run build && playwright test",
+    "test:visual:update": "npm run build && playwright test --update-snapshots"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "CHANGELOG.md"
   ]
 }

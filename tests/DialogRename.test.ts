@@ -15,10 +15,12 @@ describe("DialogRename", () => {
         dosieroMock.selectedFiles = [new FileData("file.txt", "https://localhost/file.txt", FileData.TYPE_FILE)];
         new DialogRename(dosieroMock);
 
-        const input = dosieroMock.document.querySelector('.dialog__body input[type="text"]') as HTMLInputElement;
+        const input = dosieroMock.document.querySelector('.dsr-dialog-body input[type="text"]') as HTMLInputElement;
         expect(input.value).toEqual("file.txt");
 
-        const button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+        const button = dosieroMock.document.querySelector(
+            '.dsr-dialog-footer button[type="submit"]',
+        ) as HTMLButtonElement;
         expect(button).toBeTruthy();
         expect(button.innerText).toEqual("buttonRename");
         expect(button.disabled).toBeTruthy();
@@ -27,8 +29,10 @@ describe("DialogRename", () => {
     it("must trigger event with new name", () => {
         new DialogRename(dosieroMock);
 
-        const input = dosieroMock.document.querySelector('.dialog__body input[type="text"]') as HTMLInputElement;
-        const button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+        const input = dosieroMock.document.querySelector('.dsr-dialog-body input[type="text"]') as HTMLInputElement;
+        const button = dosieroMock.document.querySelector(
+            '.dsr-dialog-footer button[type="submit"]',
+        ) as HTMLButtonElement;
 
         dosieroMock.selectedFiles = [new FileData("file.txt", "https://localhost/file.txt", FileData.TYPE_FILE)];
         input.value = "new/name?.txt";

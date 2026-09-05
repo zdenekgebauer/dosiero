@@ -96,7 +96,7 @@ describe("BoxFolders", () => {
         dosieroMock.document.dispatchEvent(new CustomEvent(Events.STORAGES_ALL_LOADED, {detail: [storage]}));
 
         const liSubFolder = div.querySelector('li[data-path="' + subFolder.path + '"]') as HTMLLIElement;
-        liSubFolder.classList.add(CssSelectors.ACTIVE_FOLDER);
+        liSubFolder.classList.add(CssSelectors.ACTIVE);
 
         const handler = jest.fn();
         dosieroMock.document.addEventListener(Events.FOLDER_SELECT, handler);
@@ -109,9 +109,9 @@ describe("BoxFolders", () => {
         expect(handler.mock.calls[0][0].detail.storage).toBe(storage.name);
         expect(handler.mock.calls[0][0].detail.path).toBe(folder.path);
         expect(
-            div.querySelector('li[data-path="' + folder.path + '"]')!.classList.contains(CssSelectors.ACTIVE_FOLDER),
+            div.querySelector('li[data-path="' + folder.path + '"]')!.classList.contains(CssSelectors.ACTIVE),
         ).toBeTruthy();
-        expect(liSubFolder.classList.contains(CssSelectors.ACTIVE_FOLDER)).toBeFalsy();
+        expect(liSubFolder.classList.contains(CssSelectors.ACTIVE)).toBeFalsy();
     });
 
     it("must collapse subfolders when click on folder bullet", () => {
@@ -132,17 +132,17 @@ describe("BoxFolders", () => {
                 .querySelector("ul")!
                 .querySelector('li[data-path="' + subFolder.path + '"]') as HTMLLIElement;
 
-        expect(liFolder.classList.contains(CssSelectors.TREE_ITEM_COLLAPSED)).toBeTruthy();
-        expect(liSubFolder.classList.contains(CssSelectors.TREE_ITEM_COLLAPSED)).toBeTruthy();
+        expect(liFolder.classList.contains(CssSelectors.COLLAPSED)).toBeTruthy();
+        expect(liSubFolder.classList.contains(CssSelectors.COLLAPSED)).toBeTruthy();
 
         const spanBullet = ulStorage.querySelector("ul")!.querySelector('[data-action="collapse"]') as HTMLSpanElement;
         spanBullet.dispatchEvent(new MouseEvent("click"));
 
-        expect(liFolder.classList.contains(CssSelectors.TREE_ITEM_COLLAPSED)).toBeFalsy();
-        expect(liSubFolder.classList.contains(CssSelectors.TREE_ITEM_COLLAPSED)).toBeTruthy();
+        expect(liFolder.classList.contains(CssSelectors.COLLAPSED)).toBeFalsy();
+        expect(liSubFolder.classList.contains(CssSelectors.COLLAPSED)).toBeTruthy();
 
         spanBullet.dispatchEvent(new MouseEvent("click"));
-        expect(liFolder.classList.contains(CssSelectors.TREE_ITEM_COLLAPSED)).toBeTruthy();
-        expect(liSubFolder.classList.contains(CssSelectors.TREE_ITEM_COLLAPSED)).toBeTruthy();
+        expect(liFolder.classList.contains(CssSelectors.COLLAPSED)).toBeTruthy();
+        expect(liSubFolder.classList.contains(CssSelectors.COLLAPSED)).toBeTruthy();
     });
 });

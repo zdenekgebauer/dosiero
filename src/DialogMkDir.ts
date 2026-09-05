@@ -1,3 +1,4 @@
+import {CssSelectors} from "./CssSelectors";
 import {Events} from "./Events";
 import Dialog from "./Dialog";
 import {Dosiero} from "./Dosiero";
@@ -5,7 +6,7 @@ import {Dosiero} from "./Dosiero";
 export default class DialogMkDir extends Dialog {
     constructor(app: Dosiero) {
         super(app);
-        this.dialog.classList.add("mkdir");
+        this.dialog.classList.add(CssSelectors.DIALOG_MKDIR);
 
         const input: HTMLInputElement = document.createElement("input"),
             label: HTMLLabelElement = document.createElement("label"),

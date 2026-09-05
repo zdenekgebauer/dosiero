@@ -19,11 +19,13 @@ describe("DialogMove", () => {
         new DialogCopy(dosieroMock, true);
 
         const liTarget = dosieroMock.document.querySelector(
-            '.dialog__body li[data-storage="local"][data-path="folder"]',
+            '.dsr-dialog-body li[data-storage="local"][data-path="folder"]',
         ) as HTMLInputElement;
         expect(liTarget).toBeTruthy();
 
-        const button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+        const button = dosieroMock.document.querySelector(
+            '.dsr-dialog-footer button[type="submit"]',
+        ) as HTMLButtonElement;
         expect(button).toBeTruthy();
         expect(button.innerText).toEqual("buttonMove");
         expect(button.disabled).toBeTruthy();
@@ -33,9 +35,11 @@ describe("DialogMove", () => {
         new DialogCopy(dosieroMock, true);
 
         const liTarget = dosieroMock.document.querySelector(
-            '.dialog__body li[data-storage="local"][data-path="folder"]',
+            '.dsr-dialog-body li[data-storage="local"][data-path="folder"]',
         ) as HTMLInputElement;
-        const button = dosieroMock.document.querySelector('.dialog__footer button[type="submit"]') as HTMLButtonElement;
+        const button = dosieroMock.document.querySelector(
+            '.dsr-dialog-footer button[type="submit"]',
+        ) as HTMLButtonElement;
 
         //dosieroMock.selectedFiles = [new FileData('file.txt', 'https://localhost/file.txt', FileData.TYPE_FILE)];
 

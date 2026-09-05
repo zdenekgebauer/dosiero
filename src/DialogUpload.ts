@@ -1,3 +1,4 @@
+import {CssSelectors} from "./CssSelectors";
 import Dialog from "./Dialog";
 import {Dosiero} from "./Dosiero";
 import {Events} from "./Events";
@@ -9,7 +10,7 @@ export default class DialogUpload extends Dialog {
 
     constructor(app: Dosiero, files: FileList) {
         super(app);
-        this.dialog.classList.add("upload");
+        this.dialog.classList.add(CssSelectors.DIALOG_UPLOAD);
 
         this.app.document.addEventListener(Events.UPLOAD_PROGRESS, this);
         this.app.document.addEventListener(Events.UPLOAD_END, this);
@@ -34,17 +35,17 @@ export default class DialogUpload extends Dialog {
                 buttonAbort = document.createElement("button");
             tr.dataset.upload = upload.uploadId;
             tdName.innerText = files[i].name;
-            tdName.classList.add("name");
+            tdName.classList.add(CssSelectors.UPLOAD_NAME);
             tdSize.innerText = Utils.formatSize(files[i].size);
-            tdSize.classList.add("size");
+            tdSize.classList.add(CssSelectors.UPLOAD_SIZE);
             tdProgress.dataset.col = "progress";
-            tdProgress.classList.add("progress");
-            spanProgress.classList.add("progress");
-            spanProgressGraph.classList.add("graph");
+            tdProgress.classList.add(CssSelectors.UPLOAD_PROGRESS);
+            spanProgress.classList.add(CssSelectors.UPLOAD_PROGRESS_VALUE);
+            spanProgressGraph.classList.add(CssSelectors.UPLOAD_PROGRESS_BAR);
             tdProgress.appendChild(spanProgressGraph);
             tdProgress.appendChild(spanProgress);
             tdResult.dataset.col = "result";
-            tdResult.classList.add("result");
+            tdResult.classList.add(CssSelectors.UPLOAD_RESULT);
             buttonAbort.innerText = this.app.translate("buttonUploadAbort");
             buttonAbort.addEventListener("click", () => {
                 this.app.document.dispatchEvent(new CustomEvent(Events.UPLOAD_ABORT, {detail: {upload: upload}}));
@@ -87,16 +88,20 @@ export default class DialogUpload extends Dialog {
         switch (event.type) {
             case Events.UPLOAD_PROGRESS: {
                 const percentComplete = Math.ceil((event.detail.loaded / event.detail.total) * 100);
-                tdProgress!.querySelector<HTMLSpanElement>(".progress")!.innerText = percentComplete + "%";
-                tdProgress!.querySelector<HTMLSpanElement>(".graph")!.style.width = percentComplete + "%";
+                tdProgress!.querySelector<HTMLSpanElement>("." + CssSelectors.UPLOAD_PROGRESS_VALUE)!.innerText =
+                    percentComplete + "%";
+                tdProgress!.querySelector<HTMLSpanElement>("." + CssSelectors.UPLOAD_PROGRESS_BAR)!.style.width =
+                    percentComplete + "%";
                 break;
             }
             case Events.UPLOAD_ABORT:
                 this.setButtonClose();
                 break;
             case Events.UPLOAD_END:
-                tdProgress!.querySelector<HTMLSpanElement>(".progress")!.innerText = "100%";
-                tdProgress!.querySelector<HTMLSpanElement>(".graph")!.style.width = "100%";
+                tdProgress!.querySelector<HTMLSpanElement>("." + CssSelectors.UPLOAD_PROGRESS_VALUE)!.innerText =
+                    "100%";
+                tdProgress!.querySelector<HTMLSpanElement>("." + CssSelectors.UPLOAD_PROGRESS_BAR)!.style.width =
+                    "100%";
                 if (tdResult !== null) {
                     tdResult.innerText = "";
                 }

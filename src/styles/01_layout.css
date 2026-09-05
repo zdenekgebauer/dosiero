@@ -4,16 +4,17 @@ body {
     overflow: hidden;
     display: grid;
     grid-template-columns: minmax(8em, 25%) 1fr;
+    grid-template-rows: var(--dsr-header-height) auto var(--dsr-footer-height);
     grid-template-areas: "header header" "folders files" "footer footer";
     position: relative;
     margin: 0;
     padding: 0;
-    background: var(--background);
-    color: var(--text-color);
+    background: var(--dsr-background);
+    color: var(--dsr-text-color);
     font-family: system-ui;
 }
 
-.dialog__overlay {
+.dsr-dialog-overlay {
     position: absolute;
     left: 0;
     top: 0;
@@ -21,7 +22,7 @@ body {
     height: 100%;
 }
 
-.dialog {
+.dsr-dialog {
     position: relative;
     width: 50%;
     height: 50%;

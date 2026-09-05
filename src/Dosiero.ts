@@ -1,3 +1,4 @@
+import {CssSelectors} from "./CssSelectors";
 import ConfigInterface from "./ConfigInterface";
 import {FileData} from "./FileData";
 import BoxStatusbar from "./BoxStatusbar";
@@ -13,9 +14,33 @@ import DialogRename from "./DialogRename";
 import DialogCopy from "./DialogCopy";
 import DialogUpload from "./DialogUpload";
 
+/**
+ * Fresh object per call on purpose. A shared constant would let a write into one instance's
+ * configuration reach another instance on the same page, which the per-instance requirement
+ * forbids.
+ */
+function createDefaults(): Partial<ConfigInterface> {
+    return {
+        assetsUrl: "",
+        colorScheme: "auto",
+        os: "auto",
+        styles: [],
+        stylesheets: [],
+        theme: "",
+        windowHeight: 480,
+        windowWidth: 640,
+    };
+}
+
 class Dosiero {
     static readonly MODE_WINDOW = "window";
     static readonly MODE_IFRAME = "iframe";
+
+    private static readonly COLOR_SCHEMES = ["auto", "light", "dark"];
+    private static readonly OPERATING_SYSTEMS = ["auto", "win", "mac", "linux"];
+
+    /** The shipped theme, used unless `theme` names another one. */
+    private static readonly THEME_DEFAULT = "themes/default.min.css";
 
     private buttonSelectFile: HTMLButtonElement = document.createElement("button");
     private buttonUpload: HTMLButtonElement = document.createElement("button");
@@ -54,8 +79,14 @@ class Dosiero {
         if (!options.endpoint || !options.endpoint.startsWith("http")) {
             throw new Error("missing or invalid endpoint");
         }
+        if (options.os !== undefined && !Dosiero.OPERATING_SYSTEMS.includes(options.os)) {
+            throw new Error('invalid os (expect "auto", "win", "mac" or "linux")');
+        }
+        if (options.colorScheme !== undefined && !Dosiero.COLOR_SCHEMES.includes(options.colorScheme)) {
+            throw new Error('invalid colorScheme (expect "auto", "light" or "dark")');
+        }
 
-        this.options = options;
+        this.options = {...createDefaults(), ...options} as ConfigInterface;
 
         this.translations = {
             buttonUploadAbort: "Abort",
@@ -92,9 +123,10 @@ class Dosiero {
             }
         }
 
-        this.options.theme = options.theme || "themes/default.min.css";
-        this.options.windowWidth = options.windowWidth || 640;
-        this.options.windowHeight = options.windowHeight || 480;
+        /* explicit null is still a missing value here, which the spread cannot express */
+        this.options.windowWidth = this.options.windowWidth || 640;
+        this.options.windowHeight = this.options.windowHeight || 480;
+
         let documentFileManager: Document;
 
         if (this.options.mode === Dosiero.MODE_IFRAME) {
@@ -133,6 +165,7 @@ class Dosiero {
         );
 
         this.document = documentFileManager;
+        this.applyAppearance(documentFileManager);
         this.createPage(documentFileManager);
 
         this.document.addEventListener(Events.STORAGES_ALL_LOADED, this);
@@ -261,21 +294,82 @@ class Dosiero {
         this.appendFooter(document);
     }
 
+    /**
+     * Reads the host system unless `os` forces one. `navigator.userAgentData` is the current
+     * API; `navigator.platform` is deprecated and frozen on historical values in newer
+     * browsers, so it only serves as a fallback. Anything unrecognised becomes `linux`,
+     * whose token set is the least system-specific of the three.
+     */
+    private static detectOs(): string {
+        const platform = (
+            (navigator as Navigator & {userAgentData?: {platform?: string}}).userAgentData?.platform ||
+            navigator.platform ||
+            ""
+        ).toLowerCase();
+
+        if (platform.indexOf("win") !== -1) {
+            return "win";
+        }
+        if (platform.indexOf("mac") !== -1 || platform.indexOf("iphone") !== -1 || platform.indexOf("ipad") !== -1) {
+            return "mac";
+        }
+        return "linux";
+    }
+
+    /** The token sets key off these, so they have to be on the root before any layer is read. */
+    private applyAppearance(currentDocument: Document) {
+        const os = this.options.os && this.options.os !== "auto" ? this.options.os : Dosiero.detectOs();
+        currentDocument.documentElement.setAttribute("data-os", os);
+
+        /* `auto` deliberately writes nothing - the token sets then follow prefers-color-scheme */
+        if (this.options.colorScheme === "light" || this.options.colorScheme === "dark") {
+            currentDocument.documentElement.setAttribute("data-color-scheme", this.options.colorScheme);
+        }
+    }
+
+    /**
+     * The theme first, the developer's own CSS after it. There is no @layer here on purpose:
+     * cascade layers are from 2022 and an unknown at-rule takes the whole block down with it, so
+     * on the supported baseline the manager would render unstyled. Insertion order does the same
+     * job as long as the supplied rules keep their specificity low.
+     */
     private appendCss(currentDocument: Document) {
-        const css: HTMLLinkElement = document.createElement("link");
-        css.rel = "stylesheet";
-        css.type = "text/css";
-        css.href = this.options.theme;
-        currentDocument.querySelector("head")!.appendChild(css);
+        const head = currentDocument.querySelector("head")!,
+            appendLink = (href: string) => {
+                const css: HTMLLinkElement = currentDocument.createElement("link");
+                css.rel = "stylesheet";
+                css.type = "text/css";
+                css.href = href;
+                head.appendChild(css);
+            };
+
+        appendLink(this.options.theme || (this.options.assetsUrl || "") + Dosiero.THEME_DEFAULT);
+
+        /* stylesheets first, styles last: a file is the broad override and an inline snippet the
+           targeted tweak on top of it, so the tweak has to be the one that wins */
+        (this.options.stylesheets || []).forEach(appendLink);
+
+        const styles = this.options.styles;
+        if (typeof styles === "string") {
+            this.appendStyle(currentDocument, styles);
+        } else if (Array.isArray(styles)) {
+            styles.forEach((style) => this.appendStyle(currentDocument, style));
+        }
+    }
+
+    private appendStyle(currentDocument: Document, css: string) {
+        const style = currentDocument.createElement("style");
+        style.textContent = css;
+        currentDocument.querySelector("head")!.appendChild(style);
     }
 
     private appendHeader(currentDocument: Document) {
         const blockHeader = document.createElement("header");
-        blockHeader.classList.add("header");
+        blockHeader.classList.add(CssSelectors.HEADER);
 
         const group1 = document.createElement("div"),
             inputFile = document.createElement("input");
-        group1.classList.add("header__buttons");
+        group1.classList.add(CssSelectors.HEADER_BUTTONS);
         inputFile.type = "file";
         inputFile.hidden = true;
         inputFile.multiple = true;
@@ -311,7 +405,7 @@ class Dosiero {
         blockHeader.appendChild(group1);
 
         const group2 = document.createElement("div");
-        group2.classList.add("header__buttons");
+        group2.classList.add(CssSelectors.HEADER_BUTTONS);
 
         this.buttonDelete.dataset.action = "delete";
         this.appendIcon(this.buttonDelete, "buttonDelete");
@@ -365,11 +459,10 @@ class Dosiero {
         blockHeader.appendChild(group2);
 
         const group3 = document.createElement("div");
-        group3.classList.add("header__buttons");
+        group3.classList.add(CssSelectors.HEADER_BUTTONS);
 
         this.appendIcon(this.buttonList, "buttonFilesList");
         this.buttonList.dataset.action = "list";
-        this.buttonList.classList.add("list");
         this.buttonList.addEventListener("click", (event) => {
             event.stopPropagation();
             this.document.dispatchEvent(new CustomEvent(Events.SET_DISPLAY_FILES, {detail: BoxFiles.MODE_FILES_LIST}));
@@ -377,7 +470,6 @@ class Dosiero {
         group3.appendChild(this.buttonList);
         this.appendIcon(this.buttonTiles, "buttonFilesTiles");
         this.buttonTiles.dataset.action = "tiles";
-        this.buttonTiles.classList.add("tiles");
         this.buttonTiles.addEventListener("click", (event) => {
             event.stopPropagation();
             this.document.dispatchEvent(new CustomEvent(Events.SET_DISPLAY_FILES, {detail: BoxFiles.MODE_FILES_TILES}));
@@ -390,9 +482,9 @@ class Dosiero {
             groupSearchInner = document.createElement("p"),
             labelSearch = document.createElement("label"),
             iconSearch = document.createElement("span");
-        groupSearch.classList.add("header__search");
+        groupSearch.classList.add(CssSelectors.HEADER_SEARCH);
         labelSearch.setAttribute("for", "fSearch");
-        iconSearch.classList.add("icon");
+        iconSearch.classList.add(CssSelectors.ICON);
         iconSearch.textContent = this.translate("labelSearch");
         const inputSearch = document.createElement("input");
         inputSearch.type = "search";
@@ -406,8 +498,10 @@ class Dosiero {
             this.document.dispatchEvent(new CustomEvent(Events.SET_FILTER_FILES, {detail: inputSearch.value.trim()}));
         });
 
-        labelSearch.appendChild(iconSearch);
+        /* Windows puts the magnifier after the field, macOS before it - the DOM keeps one order
+           and the token layer moves it with `order`, so it stays overridable from CSS */
         labelSearch.appendChild(inputSearch);
+        labelSearch.appendChild(iconSearch);
         groupSearchInner.appendChild(labelSearch);
         groupSearch.appendChild(groupSearchInner);
         blockHeader.appendChild(groupSearch);
@@ -417,7 +511,7 @@ class Dosiero {
 
     private appendIcon(button: HTMLButtonElement, buttonText: string) {
         const innerIcon = document.createElement("span");
-        innerIcon.classList.add("icon");
+        innerIcon.classList.add(CssSelectors.ICON);
         const innerText = document.createElement("span");
         innerText.innerText = this.translate(buttonText);
         button.title = this.translate(buttonText);
@@ -427,15 +521,15 @@ class Dosiero {
 
     private appendFooter(currentDocument: Document) {
         const blockFooter = document.createElement("footer");
-        blockFooter.classList.add("footer");
+        blockFooter.classList.add(CssSelectors.FOOTER);
 
         const blockStatusbar = document.createElement("div");
-        blockStatusbar.classList.add("footer__statusbar");
+        blockStatusbar.classList.add(CssSelectors.FOOTER_STATUSBAR);
         blockFooter.appendChild(blockStatusbar);
         new BoxStatusbar(this, blockStatusbar);
 
         const blockButtons = document.createElement("div");
-        blockButtons.classList.add("footer__buttons");
+        blockButtons.classList.add(CssSelectors.FOOTER_BUTTONS);
         blockFooter.appendChild(blockButtons);
         this.buttonSelectFile.innerText = this.translate("buttonSelectFile");
         this.buttonSelectFile.dataset.action = "select";

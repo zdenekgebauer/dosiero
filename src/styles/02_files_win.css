@@ -1,7 +1,0 @@
-.file__image.ico-folder img {
-    content: svg-load("../icons/win/folder.svg", "fill=#000");
-}
-
-.file__image.ico-file img {
-    content: svg-load("../icons/win/file.svg", "fill=#000");
-}

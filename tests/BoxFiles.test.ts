@@ -1,3 +1,4 @@
+import {CssSelectors} from "../src/CssSelectors";
 import BoxFiles from "../src/BoxFiles";
 import {Events} from "../src/Events";
 import {FileData} from "../src/FileData";
@@ -21,7 +22,7 @@ describe("BoxFiles", () => {
         const div = document.createElement("div") as HTMLElement;
         new BoxFiles(dosieroMock, div, BoxFiles.MODE_FILES_TILES);
         expect(div.innerHTML).toEqual("");
-        expect(div.classList.contains("tiles")).toBeTruthy();
+        expect(div.classList.contains(CssSelectors.FILES_TILES)).toBeTruthy();
     });
 
     it("must render empty block without valid  files", () => {
@@ -50,28 +51,28 @@ describe("BoxFiles", () => {
         let boxFile = div.querySelector('[data-file="' + file.name + '"]') as HTMLElement;
         expect(boxFile).toBeTruthy();
 
-        expect(boxFile.querySelector(".file__name")!.textContent).toEqual(file.name);
-        expect(boxFile.querySelector(".file__size")!.textContent).toEqual("10 B");
-        let boxImage = boxFile.querySelector(".file__image") as HTMLElement;
+        expect(boxFile.querySelector(".dsr-file-name")!.textContent).toEqual(file.name);
+        expect(boxFile.querySelector(".dsr-file-size")!.textContent).toEqual("10 B");
+        let boxImage = boxFile.querySelector(".dsr-file-image") as HTMLElement;
         expect(boxImage).toBeTruthy();
-        expect(boxImage.classList.contains("ico-file")).toBeTruthy();
+        expect(boxImage.classList.contains(CssSelectors.ICON_FILE)).toBeTruthy();
         expect(boxImage.querySelector("img")).toBeTruthy();
 
         boxFile = div.querySelector('[data-file="' + folder.name + '"]') as HTMLElement;
         expect(boxFile).toBeTruthy();
 
-        expect(boxFile.querySelector(".file__name")!.textContent).toEqual(folder.name);
-        expect(boxFile.querySelector(".file__size")).toBeFalsy();
-        boxImage = boxFile.querySelector(".file__image") as HTMLElement;
+        expect(boxFile.querySelector(".dsr-file-name")!.textContent).toEqual(folder.name);
+        expect(boxFile.querySelector(".dsr-file-size")).toBeFalsy();
+        boxImage = boxFile.querySelector(".dsr-file-image") as HTMLElement;
         expect(boxImage).toBeTruthy();
-        expect(boxImage.classList.contains("ico-folder")).toBeTruthy();
+        expect(boxImage.classList.contains(CssSelectors.ICON_FOLDER)).toBeTruthy();
         expect(boxImage.querySelector("img")).toBeTruthy();
 
         boxFile = div.querySelector('[data-file="' + file2.name + '"]') as HTMLElement;
-        boxImage = boxFile.querySelector(".file__image") as HTMLElement;
+        boxImage = boxFile.querySelector(".dsr-file-image") as HTMLElement;
         expect(boxImage).toBeTruthy();
-        expect(boxImage.classList.contains("ico-file")).toBeFalsy();
-        expect(boxImage.classList.contains("ico-folder")).toBeFalsy();
+        expect(boxImage.classList.contains(CssSelectors.ICON_FILE)).toBeFalsy();
+        expect(boxImage.classList.contains(CssSelectors.ICON_FOLDER)).toBeFalsy();
         expect(boxImage.querySelector("img")).toBeTruthy();
     });
 
@@ -113,8 +114,10 @@ describe("BoxFiles", () => {
         const boxFile = div.querySelector('[data-file="' + file.name + '"]') as HTMLElement;
         boxFile.dispatchEvent(new MouseEvent("click"));
 
-        expect(boxFile.classList.contains("selected")).toBeTruthy();
-        expect(div.querySelector('[data-file="' + file2.name + '"]')!.classList.contains("selected")).toBeFalsy();
+        expect(boxFile.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(
+            div.querySelector('[data-file="' + file2.name + '"]')!.classList.contains(CssSelectors.SELECTED),
+        ).toBeFalsy();
 
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail.files[0]).toBeInstanceOf(FileData);
@@ -142,28 +145,28 @@ describe("BoxFiles", () => {
 
         // no file selected, click on file2
         boxFile2.dispatchEvent(new MouseEvent("click", {shiftKey: true}));
-        expect(boxFile.classList.contains("selected")).toBeFalsy();
-        expect(boxFile2.classList.contains("selected")).toBeTruthy();
-        expect(boxFile3.classList.contains("selected")).toBeFalsy();
-        expect(boxFile4.classList.contains("selected")).toBeFalsy();
+        expect(boxFile.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile2.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile3.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile4.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail.files[0].name).toBe(file2.name);
 
         // click on file 3, should select file 2,3
         boxFile3.dispatchEvent(new MouseEvent("click", {shiftKey: true}));
-        expect(boxFile.classList.contains("selected")).toBeFalsy();
-        expect(boxFile2.classList.contains("selected")).toBeTruthy();
-        expect(boxFile3.classList.contains("selected")).toBeTruthy();
-        expect(boxFile4.classList.contains("selected")).toBeFalsy();
+        expect(boxFile.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile2.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile3.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile4.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
         expect(handler.mock.calls[1][0].detail.files[0].name).toBe(file2.name);
         expect(handler.mock.calls[1][0].detail.files[1].name).toBe(file3.name);
 
         // click on file 1, should select file 1-3
         boxFile.dispatchEvent(new MouseEvent("click", {shiftKey: true}));
-        expect(boxFile.classList.contains("selected")).toBeTruthy();
-        expect(boxFile2.classList.contains("selected")).toBeTruthy();
-        expect(boxFile3.classList.contains("selected")).toBeTruthy();
-        expect(boxFile4.classList.contains("selected")).toBeFalsy();
+        expect(boxFile.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile2.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile3.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile4.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
         expect(handler.mock.calls[2][0].detail.files[0].name).toBe(file.name);
         expect(handler.mock.calls[2][0].detail.files[1].name).toBe(file2.name);
         expect(handler.mock.calls[2][0].detail.files[2].name).toBe(file3.name);
@@ -190,28 +193,28 @@ describe("BoxFiles", () => {
 
         // no file selected, click on file2
         boxFile2.dispatchEvent(new MouseEvent("click", {ctrlKey: true}));
-        expect(boxFile.classList.contains("selected")).toBeFalsy();
-        expect(boxFile2.classList.contains("selected")).toBeTruthy();
-        expect(boxFile3.classList.contains("selected")).toBeFalsy();
-        expect(boxFile4.classList.contains("selected")).toBeFalsy();
+        expect(boxFile.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile2.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile3.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile4.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail.files[0].name).toBe(file2.name);
 
         // file2 selected, click on file4
         boxFile4.dispatchEvent(new MouseEvent("click", {ctrlKey: true}));
-        expect(boxFile.classList.contains("selected")).toBeFalsy();
-        expect(boxFile2.classList.contains("selected")).toBeTruthy();
-        expect(boxFile3.classList.contains("selected")).toBeFalsy();
-        expect(boxFile4.classList.contains("selected")).toBeTruthy();
+        expect(boxFile.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile2.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
+        expect(boxFile3.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile4.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
         expect(handler.mock.calls[1][0].detail.files[0].name).toBe(file2.name);
         expect(handler.mock.calls[1][0].detail.files[1].name).toBe(file4.name);
 
         // file 2,4 selected, click on file2
         boxFile2.dispatchEvent(new MouseEvent("click", {ctrlKey: true}));
-        expect(boxFile.classList.contains("selected")).toBeFalsy();
-        expect(boxFile2.classList.contains("selected")).toBeFalsy();
-        expect(boxFile3.classList.contains("selected")).toBeFalsy();
-        expect(boxFile4.classList.contains("selected")).toBeTruthy();
+        expect(boxFile.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile2.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile3.classList.contains(CssSelectors.SELECTED)).toBeFalsy();
+        expect(boxFile4.classList.contains(CssSelectors.SELECTED)).toBeTruthy();
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[2][0].detail.files[0].name).toBe(file4.name);
     });
@@ -220,18 +223,18 @@ describe("BoxFiles", () => {
         const div = document.createElement("div") as HTMLElement;
         new BoxFiles(dosieroMock, div, "");
 
-        expect(div.classList.contains(BoxFiles.MODE_FILES_TILES)).toBeTruthy();
-        expect(div.classList.contains(BoxFiles.MODE_FILES_LIST)).toBeFalsy();
+        expect(div.classList.contains(CssSelectors.FILES_TILES)).toBeTruthy();
+        expect(div.classList.contains(CssSelectors.FILES_LIST)).toBeFalsy();
 
         dosieroMock.document.dispatchEvent(
             new CustomEvent(Events.SET_DISPLAY_FILES, {detail: BoxFiles.MODE_FILES_LIST}),
         );
-        expect(div.classList.contains(BoxFiles.MODE_FILES_TILES)).toBeFalsy();
-        expect(div.classList.contains(BoxFiles.MODE_FILES_LIST)).toBeTruthy();
+        expect(div.classList.contains(CssSelectors.FILES_TILES)).toBeFalsy();
+        expect(div.classList.contains(CssSelectors.FILES_LIST)).toBeTruthy();
 
         dosieroMock.document.dispatchEvent(new CustomEvent(Events.SET_DISPLAY_FILES, {detail: "invalid"}));
-        expect(div.classList.contains(BoxFiles.MODE_FILES_TILES)).toBeTruthy();
-        expect(div.classList.contains(BoxFiles.MODE_FILES_LIST)).toBeFalsy();
+        expect(div.classList.contains(CssSelectors.FILES_TILES)).toBeTruthy();
+        expect(div.classList.contains(CssSelectors.FILES_LIST)).toBeFalsy();
     });
 
     it("must catch drop event", () => {

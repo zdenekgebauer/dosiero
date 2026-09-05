@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-    {ignores: ["dist/**", "coverage/**", "demo/**"]},
+    {ignores: ["dist/**", "coverage/**"]},
     eslint.configs.recommended,
     tseslint.configs.recommended,
     prettier,
@@ -11,7 +11,7 @@ export default tseslint.config(
         languageOptions: {
             parserOptions: {
                 projectService: {
-                    allowDefaultProject: ["eslint.config.mjs", "jest.config.js", "postcss.config.js"],
+                    allowDefaultProject: ["eslint.config.mjs", "jest.config.js", "postcss.config.js", "scripts/*.mjs"],
                 },
                 tsconfigRootDir: import.meta.dirname,
             },
@@ -33,6 +33,12 @@ export default tseslint.config(
         },
         rules: {
             "@typescript-eslint/no-require-imports": "off",
+        },
+    },
+    {
+        files: ["scripts/**/*.mjs"],
+        languageOptions: {
+            globals: {console: "readonly", process: "readonly"},
         },
     },
     {

@@ -1,28 +1,28 @@
-.footer {
+.dsr-footer {
     grid-area: footer;
     display: grid;
     grid-template-columns: 1fr 10em;
     grid-template-areas: "statusbar buttons";
-    background: var(--footer-background);
-    border-top: var(--border);
-    padding: 0 var(--space);
+    background: var(--dsr-footer-background);
+    border-top: var(--dsr-border);
+    padding: 0 var(--dsr-space);
 }
 
-.footer__statusbar {
+.dsr-footer-statusbar {
     grid-area: statusbar;
     display: flex;
     align-items: center;
 }
 
-.statusbar__item {
-    border-right: var(--border);
-    padding: 0 var(--space);
+.dsr-statusbar-item {
+    border-right: var(--dsr-border);
+    padding: 0 var(--dsr-space);
 }
 
-.footer__buttons {
+.dsr-footer-buttons {
     grid-area: buttons;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--space);
+    gap: var(--dsr-space);
 }

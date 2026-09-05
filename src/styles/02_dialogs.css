@@ -1,154 +1,171 @@
-.dialog__overlay {
-    background: var(--dialog-overlay-background);
+.dsr-dialog-overlay {
+    background: var(--dsr-dialog-overlay-background);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 }
 
-.dialog {
+.dsr-dialog {
     display: grid;
-    grid-template-rows: 2em auto 3em;
+    grid-template-rows: 2em auto var(--dsr-dialog-footer-height);
     grid-template-areas: "header" "body" "footer";
     z-index: 2;
-    color: var(--dialog-text-color);
+    color: var(--dsr-dialog-text-color);
 }
 
-.dialog__header {
+.dsr-dialog-header {
     grid-area: header;
     display: flex;
-    padding-left: var(--space);
+    padding-left: var(--dsr-space);
     align-items: center;
-    background: var(--dialog-header-background);
-    border-bottom: var(--border);
+    background: var(--dsr-dialog-header-background);
+    border-bottom: var(--dsr-border);
+    border-top-left-radius: var(--dsr-dialog-border-radius);
+    border-top-right-radius: var(--dsr-dialog-border-radius);
 }
 
-.dialog__body {
+.dsr-dialog-body {
     grid-area: body;
-    background: var(--dialog-background);
+    background: var(--dsr-dialog-background);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.dialog input {
-    background: var(--dialog-input-background);
-    color: var(--dialog-input-color);
-    border: var(--dialog-input-border);
+.dsr-dialog input {
+    background: var(--dsr-dialog-input-background);
+    color: var(--dsr-dialog-input-color);
+    border: var(--dsr-dialog-input-border);
 }
 
-.dialog button {
+.dsr-dialog button {
     color: inherit;
     background-color: inherit;
-    border: var(--border);
+    border: var(--dsr-border);
     cursor: pointer;
 }
 
-.dialog__footer {
+.dsr-dialog-footer {
     grid-area: footer;
     display: flex;
     justify-content: flex-end;
-    background: var(--dialog-background);
-    border: var(--border);
+    background: var(--dsr-dialog-background);
+    border: var(--dsr-border);
+    border-top: var(--dsr-dialog-footer-border-top);
+    border-bottom-left-radius: var(--dsr-dialog-border-radius);
+    border-bottom-right-radius: var(--dsr-dialog-border-radius);
 }
 
-.dialog__footer button {
-    margin: var(--space);
+.dsr-dialog-footer button {
+    margin: var(--dsr-space);
 }
 
-.dialog.mkdir,
-.dialog.rename,
-.dialog.confirm {
+.dsr-dialog-mkdir,
+.dsr-dialog-rename,
+.dsr-dialog-confirm {
     width: 30%;
 }
 
-.dialog.mkdir input,
-.dialog.rename input {
-    margin-left: var(--space-small);
+.dsr-dialog-mkdir input,
+.dsr-dialog-rename input {
+    width: var(--dsr-dialog-input-width);
+    margin: var(--dsr-dialog-input-margin);
 }
 
-.dialog.copy {
+.dsr-dialog-copy {
     height: 95%;
 }
 
-.dialog.copy .dialog__body {
+.dsr-dialog-copy .dsr-dialog-body {
     overflow: auto;
     justify-content: flex-start;
 }
 
-.dialog.copy ul {
+.dsr-dialog-copy ul {
     list-style-type: none;
     padding: 0;
     width: 100%;
-    margin: var(--space);
+    margin: var(--dsr-space);
 }
 
-.dialog.copy li {
-    background-image: svg-load("../icons/win/folder.svg", "fill=#000"); /* --text-color*/
-    background-repeat: no-repeat;
-    background-position: left center;
-    background-size: contain;
-    padding-left: 1em;
+/* mask on a pseudo-element - the <li> carries the folder name and a mask would clip it too */
+.dsr-dialog-copy li::before {
+    mask-image: var(--dsr-icon-folder);
+    background-color: var(--dsr-icon-color-folder);
+    content: "";
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: var(--dsr-space-small);
+    vertical-align: -0.25em;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
 }
 
-.dialog.copy li.selected {
-    background-color: var(--files-background-selected);
+.dsr-dialog-copy li.dsr-selected {
+    background-color: var(--dsr-files-background-selected);
 }
 
-.dialog.upload {
+.dsr-dialog-upload {
     width: 70%;
     height: 95%;
 }
 
-.dialog.upload .dialog__body {
+.dsr-dialog-upload .dsr-dialog-body {
     overflow: auto;
     align-items: start;
 }
 
-.dialog.upload .dialog__body table {
+.dsr-dialog-upload .dsr-dialog-body table {
     table-layout: fixed;
     border-collapse: collapse;
     width: 100%;
-    color: var(--dialog-text-color);
-    border: var(--border);
-    margin: var(--space);
+    color: var(--dsr-dialog-text-color);
+    border: var(--dsr-border);
+    margin: var(--dsr-space);
 }
 
-.dialog.upload td {
+.dsr-dialog-upload tr:nth-child(even) td {
+    background: var(--dsr-files-stripe-background);
+}
+
+.dsr-dialog-upload td {
     white-space: nowrap;
 }
 
-.dialog.upload td.name {
+.dsr-dialog-upload td.dsr-upload-name {
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.dialog.upload td.size {
+.dsr-dialog-upload td.dsr-upload-size {
     width: 5em;
     text-align: right;
 }
 
-.dialog.upload td.progress {
+.dsr-dialog-upload td.dsr-upload-progress {
     width: 7em;
     text-align: center;
     position: relative;
 }
 
-.dialog.upload td.progress .graph {
+.dsr-dialog-upload td.dsr-upload-progress .dsr-upload-progress-bar {
     position: absolute;
     left: 0;
     top: 0;
     height: 100%;
     display: inline-block;
-    background-color: var(--files-background-selected);
+    background-color: var(--dsr-files-background-selected);
 }
 
-.dialog.upload td.progress .progress {
+.dsr-dialog-upload td.dsr-upload-progress .dsr-upload-progress-value {
     z-index: 2;
     position: relative;
 }
 
-.dialog.upload td.result {
+.dsr-dialog-upload td.dsr-upload-result {
     width: 4em;
     text-align: right;
 }

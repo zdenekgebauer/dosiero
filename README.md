@@ -1,3 +1,181 @@
 # Dosiero
 
 File manager for web applications. You can use it as stand-alone manager or as plugin for TinyMCE and CKEditor. Full integration requires server part. [Usage and documentation](https://dosiero.zdenekgebauer.cz/)
+
+## Appearance
+
+Dosiero renders into a document of its own — the `contentDocument` of the iframe you hand it, or
+a popup window. CSS written on the host page therefore **does not reach it**, which is the first
+thing that surprises people. Everything below is about getting your own rules into that document.
+
+By default the manager follows the host operating system and the user's light/dark setting, so in
+most cases there is nothing to configure.
+
+### Which look, which colour scheme
+
+```js
+new Dosiero({
+    mode: "iframe",
+    iframe: document.getElementById("fm"),
+    endpoint: "/dosiero/",
+
+    os: "auto", // 'auto' (default) | 'win' | 'mac' | 'linux'
+    colorScheme: "auto", // 'auto' (default) | 'light' | 'dark'
+});
+```
+
+`os` picks the token set. `auto` reads the host system and falls back to the neutral `linux` set
+when it cannot tell.
+
+`colorScheme` exists because `prefers-color-scheme` inside an iframe reports the **operating
+system**, not the host page. An application with its own dark-mode switch would otherwise disagree
+with the manager, so pass the scheme your page is currently in.
+
+Both end up on the root element of the manager's document as `data-os` and `data-color-scheme`,
+so your own CSS can key off them.
+
+### Your own CSS
+
+Two ways in, both inserted **after** the shipped theme so a rule of equal specificity wins without
+`!important`:
+
+```js
+new Dosiero({
+    // …
+    stylesheets: ["/css/dosiero-corporate.css"], // urls, in order
+    styles: `
+        :root {
+            --dsr-files-background-selected: #0b5fff;
+            --dsr-icon-color: #0b5fff;
+        }
+        .dsr-file-modified { display: none; }
+    `, // string or string[]
+});
+```
+
+`stylesheets` is loaded first, `styles` last — a file is the broad override, an inline snippet the
+targeted tweak on top of it.
+
+Overriding a **token** is the cheap path and reaches everything derived from it, icons included:
+they are masks tinted by `--dsr-icon-color`, not images with a baked-in colour. Overriding a
+**rule** works too, at the specificity you see in the list below.
+
+Note that the appearance options are per instance. Two managers on one page can look different,
+and neither can affect the other — they own separate documents.
+
+### Where the stylesheet lives
+
+The shipped theme is `dist/themes/default.min.css`, resolved relative to the host page. If your
+`dist/` is elsewhere, say so:
+
+```js
+new Dosiero({assetsUrl: "/vendor/dosiero/"});
+```
+
+To replace the theme outright — a different layout, not just a different palette — use `theme`:
+
+```js
+new Dosiero({theme: "/css/my-dosiero.css"});
+```
+
+`styles` and `stylesheets` still come after it.
+
+## CSS reference
+
+Names of tokens and classes are public API. Both lists are generated from the sources by
+`npm run docs:css`, so they cannot go stale.
+
+Internal tokens named `--dsr-sys-*` carry the per-system values that the public tokens read. They
+are **not** part of the contract and may change in any release.
+
+<!-- prettier-ignore-start -->
+<!-- css-reference:start -->
+
+### Tokens (58)
+
+Light values. Dark ones follow `color-scheme` where the value is a system colour keyword,
+and are listed in `src/styles/00_variables.css` where it is not.
+
+| Token | Windows | macOS | Linux / neutral |
+| --- | --- | --- | --- |
+| `--dsr-background` | `Canvas` | `Canvas` | `Canvas` |
+| `--dsr-border` | `1px solid #e5e5e5` | `1px solid #dfe0e1` | `1px solid #e5e5e5` |
+| `--dsr-button-border-radius` | `0.25em` | `0.3em` | `0.25em` |
+| `--dsr-dialog-background` | `#f7f7f7` | `rgba(240, 240, 240, 1)` | `#f7f7f7` |
+| `--dsr-dialog-border-radius` | `0.5em` | `0.4em` | `0.5em` |
+| `--dsr-dialog-footer-border-top` | `var(--dsr-border)` | `0` | `0` |
+| `--dsr-dialog-footer-height` | `3em` | `2em` | `3em` |
+| `--dsr-dialog-header-background` | `#fff` | `rgba(255, 255, 255, 1)` | `#fff` |
+| `--dsr-dialog-input-background` | `Field` | `Field` | `Field` |
+| `--dsr-dialog-input-border` | `1px solid #8a8a8a` | `1px solid #8a8a8a` | `1px solid #8a8a8a` |
+| `--dsr-dialog-input-color` | `FieldText` | `FieldText` | `FieldText` |
+| `--dsr-dialog-input-margin` | `0 0 0 var(--dsr-space-small)` | `0` | `0 0 0 var(--dsr-space-small)` |
+| `--dsr-dialog-input-width` | `auto` | `100%` | `auto` |
+| `--dsr-dialog-overlay-background` | `rgba(0, 0, 0, 0.7)` | `rgba(0, 0, 0, 0.3)` | `rgba(0, 0, 0, 0.5)` |
+| `--dsr-dialog-text-color` | `CanvasText` | `CanvasText` | `CanvasText` |
+| `--dsr-files-background-hover` | `#e5f3ff` | `#e5f3ff` | `#ececec` |
+| `--dsr-files-background-selected` | `#cce8ff` | `#c3c3c3` | `#d9d9d9` |
+| `--dsr-files-stripe-background` | `transparent` | `#f4f5f5` | `transparent` |
+| `--dsr-footer-background` | `#fff` | `#f5f6f7` | `#f7f7f7` |
+| `--dsr-footer-height` | `2em` | `2.5em` | `2.2em` |
+| `--dsr-header-background` | `#fff` | `linear-gradient(#e6e6e6, #cfcfcf)` | `#f7f7f7` |
+| `--dsr-header-button-background` | `inherit` | `inherit` | `transparent` |
+| `--dsr-header-button-background-hover` | `#ececec` | `#cce8ff` | `#ececec` |
+| `--dsr-header-button-width` | `4.5em` | `3em` | `4em` |
+| `--dsr-header-buttons-border-right` | `var(--dsr-border)` | `0` | `0` |
+| `--dsr-header-buttons-height` | `4.5em` | `1.6em` | `3.5em` |
+| `--dsr-header-height` | `5em` | `3em` | `4em` |
+| `--dsr-header-icon-size` | `contain` | `75% 75%` | `contain` |
+| `--dsr-header-icon-width` | `3em` | `100%` | `2.4em` |
+| `--dsr-header-search-background` | `Field` | `#fafafa` | `Field` |
+| `--dsr-header-search-height` | `auto` | `1.6em` | `auto` |
+| `--dsr-header-search-text-color` | `FieldText` | `FieldText` | `FieldText` |
+| `--dsr-icon-arrow` | inlined `arrow.svg` | inlined `arrow.svg` | inlined `arrow.svg` |
+| `--dsr-icon-color` | `CanvasText` | `CanvasText` | `CanvasText` |
+| `--dsr-icon-color-disabled` | `GrayText` | `GrayText` | `GrayText` |
+| `--dsr-icon-color-folder` | `#ffd971` | `#54c1ec` | `#e8a33d` |
+| `--dsr-icon-copy` | inlined `copy.svg` | inlined `copy.svg` | inlined `copy.svg` |
+| `--dsr-icon-delete` | inlined `delete.svg` | inlined `delete.svg` | inlined `delete.svg` |
+| `--dsr-icon-file` | inlined `file.svg` | inlined `file.svg` | inlined `file.svg` |
+| `--dsr-icon-folder` | inlined `folder.svg` | inlined `folder.svg` | inlined `folder.svg` |
+| `--dsr-icon-list` | inlined `list.svg` | inlined `list.svg` | inlined `list.svg` |
+| `--dsr-icon-move` | inlined `move.svg` | inlined `move.svg` | inlined `move.svg` |
+| `--dsr-icon-new-folder` | inlined `new-folder.svg` | inlined `new-folder.svg` | inlined `new-folder.svg` |
+| `--dsr-icon-reload` | inlined `reload.svg` | inlined `reload.svg` | inlined `reload.svg` |
+| `--dsr-icon-rename` | inlined `rename.svg` | inlined `rename.svg` | inlined `rename.svg` |
+| `--dsr-icon-search` | inlined `search.svg` | inlined `search.svg` | inlined `search.svg` |
+| `--dsr-icon-tiles` | inlined `tiles.svg` | inlined `tiles.svg` | inlined `tiles.svg` |
+| `--dsr-icon-upload` | inlined `upload.svg` | inlined `upload.svg` | inlined `upload.svg` |
+| `--dsr-selection-border-radius` | `0.25em` | `0.3em` | `0.25em` |
+| `--dsr-space` | `0.5em` | `0.5em` | `0.5em` |
+| `--dsr-space-small` | `0.3em` | `0.3em` | `0.3em` |
+| `--dsr-text-color` | `CanvasText` | `CanvasText` | `CanvasText` |
+| `--dsr-text-color-selected` | `CanvasText` | `CanvasText` | `CanvasText` |
+| `--dsr-tree-background` | `#fff` | `linear-gradient(#e6e6e6, #cfcfcf)` | `Canvas` |
+| `--dsr-tree-background-hover` | `#ececec` | `inherit` | `#ececec` |
+| `--dsr-tree-background-selected` | `#d9d9d9` | `#cce8ff` | `#d9d9d9` |
+| `--dsr-tree-border-right` | `var(--dsr-border)` | `0` | `var(--dsr-border)` |
+| `--dsr-tree-bullet-size` | `70% 70%` | `contain` | `contain` |
+
+Derived from a CSS system colour, so they follow the user agent and high-contrast mode: `--dsr-background`, `--dsr-dialog-input-background`, `--dsr-dialog-input-color`, `--dsr-dialog-text-color`, `--dsr-header-search-background`, `--dsr-header-search-text-color`, `--dsr-icon-color`, `--dsr-icon-color-disabled`, `--dsr-text-color`, `--dsr-text-color-selected`, `--dsr-tree-background`.
+
+### Classes (45)
+
+`dsr-active` · `dsr-collapsed` · `dsr-dialog` · `dsr-dialog-body` · `dsr-dialog-confirm` · `dsr-dialog-copy` · `dsr-dialog-footer` · `dsr-dialog-header` · `dsr-dialog-mkdir` · `dsr-dialog-overlay` · `dsr-dialog-rename` · `dsr-dialog-upload` · `dsr-file` · `dsr-file-image` · `dsr-file-modified` · `dsr-file-name` · `dsr-file-size` · `dsr-files` · `dsr-files-list` · `dsr-files-tiles` · `dsr-folders` · `dsr-footer` · `dsr-footer-buttons` · `dsr-footer-statusbar` · `dsr-has-children` · `dsr-header` · `dsr-header-buttons` · `dsr-header-search` · `dsr-icon` · `dsr-icon-file` · `dsr-icon-folder` · `dsr-selected` · `dsr-statusbar-date` · `dsr-statusbar-item` · `dsr-statusbar-name` · `dsr-statusbar-size` · `dsr-tree-item` · `dsr-tree-item-bullet` · `dsr-tree-item-name` · `dsr-upload-name` · `dsr-upload-progress` · `dsr-upload-progress-bar` · `dsr-upload-progress-value` · `dsr-upload-result` · `dsr-upload-size`
+<!-- css-reference:end -->
+<!-- prettier-ignore-end -->
+
+## How these names may change
+
+| Change                                         | Release                          |
+| ---------------------------------------------- | -------------------------------- |
+| Adding a token or a class                      | minor                            |
+| Adding a value to an existing option           | minor                            |
+| Renaming a token or a class                    | **major**                        |
+| Changing what an existing token or class means | **major**                        |
+| Removing a token or a class                    | **major**                        |
+| Changing an internal `--dsr-sys-*` token       | patch — not part of the contract |
+
+Default _values_ of tokens are not part of the contract: they track the operating systems Dosiero
+imitates, so a colour may be corrected in a patch release. Pin what you depend on by setting the
+token yourself.

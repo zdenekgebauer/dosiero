@@ -17,9 +17,9 @@ describe("BoxStatusbar", () => {
 
         new BoxStatusbar(dosieroMock, div);
 
-        expect(div.querySelector(".statusbar__name")).toBeTruthy();
-        expect(div.querySelector(".statusbar__size")).toBeTruthy();
-        expect(div.querySelector(".statusbar__date")).toBeTruthy();
+        expect(div.querySelector(".dsr-statusbar-name")).toBeTruthy();
+        expect(div.querySelector(".dsr-statusbar-size")).toBeTruthy();
+        expect(div.querySelector(".dsr-statusbar-date")).toBeTruthy();
     });
 
     it("should display selected file(s)", () => {
@@ -27,9 +27,9 @@ describe("BoxStatusbar", () => {
 
         new BoxStatusbar(dosieroMock, div);
 
-        const boxName = div.querySelector(".statusbar__name") as HTMLElement;
-        const boxSize = div.querySelector(".statusbar__size") as HTMLElement;
-        const boxDate = div.querySelector(".statusbar__date") as HTMLElement;
+        const boxName = div.querySelector(".dsr-statusbar-name") as HTMLElement;
+        const boxSize = div.querySelector(".dsr-statusbar-size") as HTMLElement;
+        const boxDate = div.querySelector(".dsr-statusbar-date") as HTMLElement;
 
         const file = new FileData("image.jpg", "https://example.com/image.jpg", "file");
         file.size = 123456;

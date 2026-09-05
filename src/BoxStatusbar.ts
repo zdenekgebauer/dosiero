@@ -1,3 +1,4 @@
+import {CssSelectors} from "./CssSelectors";
 import {FileData} from "./FileData";
 import Utils from "./Utils";
 import {Events} from "./Events";
@@ -16,15 +17,15 @@ export default class BoxStatusbar {
         this.box.hidden = true;
 
         this.placeholderName = document.createElement("span");
-        this.placeholderName.classList.add("statusbar__item", "statusbar__name");
+        this.placeholderName.classList.add(CssSelectors.STATUSBAR_ITEM, CssSelectors.STATUSBAR_NAME);
         this.box.appendChild(this.placeholderName);
 
         this.placeholderSize = document.createElement("span");
-        this.placeholderSize.classList.add("statusbar__item", "statusbar__size");
+        this.placeholderSize.classList.add(CssSelectors.STATUSBAR_ITEM, CssSelectors.STATUSBAR_SIZE);
         this.box.appendChild(this.placeholderSize);
 
         this.placeholderDate = document.createElement("span");
-        this.placeholderDate.classList.add("statusbar__item", "statusbar__date");
+        this.placeholderDate.classList.add(CssSelectors.STATUSBAR_ITEM, CssSelectors.STATUSBAR_DATE);
         this.box.appendChild(this.placeholderDate);
 
         app.document.addEventListener(Events.FILE_SELECT, this);

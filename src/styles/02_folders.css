@@ -1,57 +1,88 @@
-.folders {
+.dsr-folders {
     grid-area: folders;
     overflow: auto;
-    background: var(--tree-background);
-    border-right: var(--border);
+    background: var(--dsr-tree-background);
+    border-right: var(--dsr-tree-border-right);
 }
 
-.folders ul {
+.dsr-folders ul {
     margin: 0;
     padding: 0;
     list-style-type: none;
 }
 
-.folders ul ul {
+.dsr-folders ul ul {
     padding-left: 1.5em;
 }
 
-.folders .item {
+.dsr-folders .dsr-tree-item {
     width: 100%;
     display: inline-block;
     cursor: pointer;
     white-space: nowrap;
 }
 
-.folders .item:hover {
-    background: var(--tree-background-hover);
+.dsr-folders .dsr-tree-item:hover {
+    background: var(--dsr-tree-background-hover);
 }
 
-.folders li.active .item {
-    background-color: var(--tree-background-selected);
+.dsr-folders li.dsr-active .dsr-tree-item {
+    background-color: var(--dsr-tree-background-selected);
+    color: var(--dsr-text-color-selected);
+    border-radius: var(--dsr-selection-border-radius);
 }
 
-.folders li.active ul .item {
+/* the selected item's colours must not reach its children, which have no highlight behind them */
+.dsr-folders li.dsr-active ul .dsr-tree-item {
     background-color: unset;
+    color: var(--dsr-text-color);
     display: flex;
     align-items: center;
 }
 
-.folders li.collapsed ul {
+.dsr-folders li.dsr-collapsed ul {
     display: none;
 }
 
-.folders .bullet {
+.dsr-folders .dsr-tree-item-bullet {
     display: inline-block;
     width: 1em;
     height: 1em;
     transform: rotate(0deg);
 }
 
-.folders ul ul .name {
-    background-repeat: no-repeat;
-    background-position: left center;
-    background-size: contain;
-    padding-left: 1.45em;
+.dsr-folders ul ul .dsr-tree-item-name {
     display: inline-block;
     white-space: nowrap;
+}
+
+/* see the comment on .dsr-header .dsr-icon - the mask has to sit on a pseudo-element here,
+   because .dsr-tree-item-name carries the folder label and a mask would clip the text with it */
+.dsr-folders .dsr-tree-item-bullet.dsr-has-children,
+.dsr-folders ul ul .dsr-tree-item-name::before {
+    background-color: var(--dsr-icon-color, currentColor);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.dsr-folders .dsr-tree-item-bullet.dsr-has-children {
+    mask-image: var(--dsr-icon-arrow);
+    mask-size: var(--dsr-tree-bullet-size);
+    transform: rotate(90deg);
+}
+
+.dsr-folders li.dsr-collapsed .dsr-tree-item-bullet.dsr-has-children {
+    transform: rotate(0deg);
+}
+
+.dsr-folders ul ul .dsr-tree-item-name::before {
+    mask-image: var(--dsr-icon-folder);
+    background-color: var(--dsr-icon-color-folder);
+    content: "";
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: var(--dsr-space-small);
+    vertical-align: -0.25em;
 }

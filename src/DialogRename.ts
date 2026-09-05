@@ -1,3 +1,4 @@
+import {CssSelectors} from "./CssSelectors";
 import Dialog from "./Dialog";
 import {Dosiero} from "./Dosiero";
 import {Events} from "./Events";
@@ -5,7 +6,7 @@ import {Events} from "./Events";
 export default class DialogRename extends Dialog {
     constructor(app: Dosiero) {
         super(app);
-        this.dialog.classList.add("rename");
+        this.dialog.classList.add(CssSelectors.DIALOG_RENAME);
 
         const file = this.app.selectedFiles[0],
             label: HTMLLabelElement = document.createElement("label"),

@@ -1,3 +1,4 @@
+import {CssSelectors} from "../src/CssSelectors";
 import {Dosiero} from "../src/Dosiero";
 import ConfigInterface from "../src/ConfigInterface";
 import {Events} from "../src/Events";
@@ -47,11 +48,11 @@ describe("DosieroIframe", () => {
         new Dosiero(configDosiero);
 
         expect(xhrMock.open).toHaveBeenCalledWith("GET", configDosiero.endpoint + "?action=storages", true);
-        expect(iframeDocument.querySelector("link")!.href).toContain("default.min.css");
+        expect(iframeDocument.querySelector("link")!.href).toContain("themes/default.min.css");
 
         const boxHeader = iframeDocument.querySelector("header") as HTMLElement;
         expect(boxHeader).toBeTruthy();
-        expect(boxHeader.classList.contains("header")).toBeTruthy();
+        expect(boxHeader.classList.contains(CssSelectors.HEADER)).toBeTruthy();
 
         const inputFile = boxHeader.querySelector('input[type="file"]') as HTMLInputElement;
         expect(inputFile).toBeTruthy();
@@ -81,17 +82,17 @@ describe("DosieroIframe", () => {
         expect(buttonMove).toBeTruthy();
         expect(buttonMove.disabled).toBeTruthy();
 
-        const boxFolders = iframeDocument.querySelector(".folders") as HTMLDivElement;
+        const boxFolders = iframeDocument.querySelector(".dsr-folders") as HTMLDivElement;
         expect(boxFolders).toBeTruthy();
 
-        const boxFiles = iframeDocument.querySelector(".files") as HTMLDivElement;
+        const boxFiles = iframeDocument.querySelector(".dsr-files") as HTMLDivElement;
         expect(boxFiles).toBeTruthy();
 
         const boxFooter = iframeDocument.querySelector("footer") as HTMLElement;
         expect(boxFooter).toBeTruthy();
-        expect(boxFooter.classList.contains("footer")).toBeTruthy();
+        expect(boxFooter.classList.contains(CssSelectors.FOOTER)).toBeTruthy();
 
-        const boxStatusbar = boxFooter.querySelector(".footer__statusbar") as HTMLDivElement;
+        const boxStatusbar = boxFooter.querySelector(".dsr-footer-statusbar") as HTMLDivElement;
         expect(boxStatusbar).toBeTruthy();
 
         const buttonOk = boxFooter.querySelector('button[data-action="select"]') as HTMLButtonElement;
@@ -167,9 +168,9 @@ describe("DosieroIframe", () => {
         const dosiero = new Dosiero(configDosiero),
             button = iframeDocument.querySelector('button[data-action="mkdir"]') as HTMLButtonElement;
 
-        expect(dosiero.document.querySelector(".dialog")).toBeFalsy();
+        expect(dosiero.document.querySelector(".dsr-dialog")).toBeFalsy();
         button.dispatchEvent(new MouseEvent("click"));
-        expect(dosiero.document.querySelector(".dialog")).toBeTruthy();
+        expect(dosiero.document.querySelector(".dsr-dialog")).toBeTruthy();
     });
 
     it("must show dialog about server error", () => {
@@ -177,9 +178,9 @@ describe("DosieroIframe", () => {
 
         dosiero.document.dispatchEvent(new CustomEvent(Events.SERVER_ERROR, {detail: "error message"}));
 
-        const dialog = dosiero.document.querySelector(".dialog") as HTMLDivElement;
+        const dialog = dosiero.document.querySelector(".dsr-dialog") as HTMLDivElement;
         expect(dialog).toBeTruthy();
-        expect(dialog.classList.contains("confirm")).toBeTruthy();
+        expect(dialog.classList.contains(CssSelectors.DIALOG_CONFIRM)).toBeTruthy();
         expect(dialog.innerHTML).toContain("error message");
     });
 
@@ -188,9 +189,9 @@ describe("DosieroIframe", () => {
 
         dosiero.document.dispatchEvent(new CustomEvent(Events.CONNECTION_ERROR, {detail: "connection message"}));
 
-        const dialog = dosiero.document.querySelector(".dialog") as HTMLDivElement;
+        const dialog = dosiero.document.querySelector(".dsr-dialog") as HTMLDivElement;
         expect(dialog).toBeTruthy();
-        expect(dialog.classList.contains("confirm")).toBeTruthy();
+        expect(dialog.classList.contains(CssSelectors.DIALOG_CONFIRM)).toBeTruthy();
         expect(dialog.innerHTML).toContain("connection message");
     });
 
@@ -200,9 +201,9 @@ describe("DosieroIframe", () => {
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
         button.dispatchEvent(new MouseEvent("click"));
-        const dialog = dosiero.document.querySelector(".dialog") as HTMLDivElement;
+        const dialog = dosiero.document.querySelector(".dsr-dialog") as HTMLDivElement;
         expect(dialog).toBeTruthy();
-        expect(dialog.classList.contains("confirm")).toBeTruthy();
+        expect(dialog.classList.contains(CssSelectors.DIALOG_CONFIRM)).toBeTruthy();
 
         const spyDelete = jest.fn(() => Promise.resolve());
         const mockConnector = {
@@ -227,9 +228,9 @@ describe("DosieroIframe", () => {
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
         button.dispatchEvent(new MouseEvent("click"));
-        const dialog = dosiero.document.querySelector(".dialog") as HTMLDivElement;
+        const dialog = dosiero.document.querySelector(".dsr-dialog") as HTMLDivElement;
         expect(dialog).toBeTruthy();
-        expect(dialog.classList.contains("rename")).toBeTruthy();
+        expect(dialog.classList.contains(CssSelectors.DIALOG_RENAME)).toBeTruthy();
         expect(dialog.querySelector("input")!.value).toEqual("dummy.txt");
     });
 
@@ -239,9 +240,9 @@ describe("DosieroIframe", () => {
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
         button.dispatchEvent(new MouseEvent("click"));
-        const dialog = dosiero.document.querySelector(".dialog") as HTMLDivElement;
+        const dialog = dosiero.document.querySelector(".dsr-dialog") as HTMLDivElement;
         expect(dialog).toBeTruthy();
-        expect(dialog.classList.contains("copy")).toBeTruthy();
+        expect(dialog.classList.contains(CssSelectors.DIALOG_COPY)).toBeTruthy();
         expect(dialog.querySelector("header")!.innerText).toEqual("Copy to");
     });
 
@@ -251,9 +252,9 @@ describe("DosieroIframe", () => {
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
         button.dispatchEvent(new MouseEvent("click"));
-        const dialog = dosiero.document.querySelector(".dialog") as HTMLDivElement;
+        const dialog = dosiero.document.querySelector(".dsr-dialog") as HTMLDivElement;
         expect(dialog).toBeTruthy();
-        expect(dialog.classList.contains("copy")).toBeTruthy();
+        expect(dialog.classList.contains(CssSelectors.DIALOG_COPY)).toBeTruthy();
         expect(dialog.querySelector("header")!.innerText).toEqual("Move to");
     });
 
