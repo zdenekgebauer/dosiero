@@ -1,9 +1,6 @@
-/* The two differences between systems that are not colours or metrics, so they cannot be
-   expressed as tokens. They live in the token layer because the structure layer knows nothing
-   about the operating system. */
+/* the differences between systems that are not colours or metrics, so no token can carry them */
 
-/* the label under the icon, not the icon itself - :not() keeps this off .dsr-icon, whose own
-   rule now has lower specificity than this one */
+/* the label, not the icon: .dsr-icon's own rule has lower specificity than this one */
 :root[data-os="mac"] .dsr-header button span:not(.dsr-icon) {
     display: none;
 }

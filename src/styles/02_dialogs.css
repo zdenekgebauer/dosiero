@@ -115,7 +115,23 @@
 
 .dsr-dialog-upload .dsr-dialog-body {
     overflow: auto;
-    align-items: start;
+    /* the body is a row by default; the limits note belongs above the table, not beside it */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    /* horizontal spacing lives here, not on the table: a table at width 100% plus its own side
+       margins is wider than the body and pushes out a scrollbar */
+    padding: 0 var(--dsr-space);
+}
+
+.dsr-upload-limits {
+    margin: var(--dsr-space) 0 0;
+    color: var(--dsr-text-color-disabled);
+    font-size: 87%;
+}
+
+.dsr-upload-rejected td {
+    color: var(--dsr-text-color-disabled);
 }
 
 .dsr-dialog-upload .dsr-dialog-body table {
@@ -124,7 +140,7 @@
     width: 100%;
     color: var(--dsr-dialog-text-color);
     border: var(--dsr-border);
-    margin: var(--dsr-space);
+    margin: var(--dsr-space) 0;
 }
 
 .dsr-dialog-upload tr:nth-child(even) td {
@@ -166,6 +182,8 @@
 }
 
 .dsr-dialog-upload td.dsr-upload-result {
-    width: 4em;
+    width: 7em;
     text-align: right;
+    /* a refusal reads longer than "error", and nowrap would push it out of the dialog */
+    white-space: normal;
 }

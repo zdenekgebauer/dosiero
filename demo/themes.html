@@ -58,7 +58,7 @@
         <div class="matrix" id="matrix"></div>
 
         <script type="module">
-            import {Dosiero} from "../dist/dosiero.esm.js";
+            import {Dosiero} from "../dist/dosiero.mjs";
 
             const OPERATING_SYSTEMS = ["auto", "win", "mac", "linux"];
             const COLOR_SCHEMES = ["auto", "light", "dark"];
@@ -106,7 +106,7 @@
                         endpoint: location.origin + "/demo/endpoint",
                         assetsUrl: "../dist/",
                         ...cell.config,
-                    });
+                    }).open();
                 });
             });
         </script>

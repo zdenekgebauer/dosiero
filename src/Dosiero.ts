@@ -1,3 +1,4 @@
+import {moduleUrl} from "./moduleUrl";
 import {CssSelectors} from "./CssSelectors";
 import ConfigInterface from "./ConfigInterface";
 import {FileData} from "./FileData";
@@ -6,6 +7,7 @@ import BoxFolders from "./BoxFolders";
 import BoxFiles from "./BoxFiles";
 import Connector from "./Connector";
 import TranslationInterface from "./TranslationInterface";
+import {EN, TranslationKey, Translations} from "./Translations";
 import {Events} from "./Events";
 import Storage from "./Storage";
 import DialogMkDir from "./DialogMkDir";
@@ -14,11 +16,7 @@ import DialogRename from "./DialogRename";
 import DialogCopy from "./DialogCopy";
 import DialogUpload from "./DialogUpload";
 
-/**
- * Fresh object per call on purpose. A shared constant would let a write into one instance's
- * configuration reach another instance on the same page, which the per-instance requirement
- * forbids.
- */
+/* a fresh object per call: a shared constant would let one instance's configuration reach another */
 function createDefaults(): Partial<ConfigInterface> {
     return {
         assetsUrl: "",
@@ -42,21 +40,90 @@ class Dosiero {
     /** The shipped theme, used unless `theme` names another one. */
     private static readonly THEME_DEFAULT = "themes/default.min.css";
 
-    private buttonSelectFile: HTMLButtonElement = document.createElement("button");
-    private buttonUpload: HTMLButtonElement = document.createElement("button");
-    private buttonMkDir: HTMLButtonElement = document.createElement("button");
-    private buttonDelete: HTMLButtonElement = document.createElement("button");
-    private buttonRename: HTMLButtonElement = document.createElement("button");
-    private buttonCopy: HTMLButtonElement = document.createElement("button");
-    private buttonMove: HTMLButtonElement = document.createElement("button");
-    private buttonList: HTMLButtonElement = document.createElement("button");
-    private buttonTiles: HTMLButtonElement = document.createElement("button");
+    /* derived from this script's own location, next to which `themes/` sits in the package; it can
+       come up empty - a bundled build or a deferred script - which is what `assetsUrl` is for */
+    private static assetsBase(): string {
+        const base = moduleUrl();
+        try {
+            return base ? new URL(".", base).href : "";
+        } catch {
+            return "";
+        }
+    }
+
+    /** Keyed by the resolved url, so several instances asking for the same language fetch once. */
+    private static readonly languages: Map<string, Promise<TranslationInterface>> = new Map();
+
+    /**
+     * Await it **before** constructing: `open()` has to stay synchronous, or the popup is no longer
+     * attributed to the click. With a bundler, import the json instead - no request.
+     *
+     * @param language a name from `langs/` such as "cs", or a url to a json file of your own
+     */
+    public static async loadLanguage(language: string): Promise<TranslationInterface> {
+        const url =
+            language.includes("/") || language.endsWith(".json")
+                ? language
+                : (Dosiero.assetsBase() || "") + "langs/" + language + ".json";
+
+        let pending = Dosiero.languages.get(url);
+        if (pending === undefined) {
+            pending = fetch(url).then((response) => {
+                if (!response.ok) {
+                    throw new Error("cannot load language from " + url + " (" + response.status + ")");
+                }
+                return response.json() as Promise<TranslationInterface>;
+            });
+            Dosiero.languages.set(url, pending);
+        }
+
+        try {
+            return await pending;
+        } catch (error) {
+            /* a failed load must not be cached, or a temporary outage would outlive itself */
+            Dosiero.languages.delete(url);
+            throw error;
+        }
+    }
+
+    /* one list for both directions, so an added event cannot be forgotten in destroy() */
+    private static readonly EVENTS = [
+        Events.CONNECTION_ERROR,
+        Events.COPY,
+        Events.FILE_SELECT,
+        Events.FOLDER_SELECT,
+        Events.MKDIR,
+        Events.MOVE,
+        Events.RENAME,
+        Events.SERVER_ERROR,
+        Events.SET_DISPLAY_FILES,
+        Events.STORAGES_ALL_LOADED,
+        Events.STORAGE_SINGLE_LOADED,
+        Events.UPLOAD_ABORT,
+        Events.UPLOAD_RESOLVED,
+        Events.UPLOAD_START,
+    ];
+
+    /* created in appendHeader/appendFooter: a field initializer runs before the manager's document does */
+    private buttonSelectFile!: HTMLButtonElement;
+    private buttonUpload!: HTMLButtonElement;
+    private buttonMkDir!: HTMLButtonElement;
+    private buttonDelete!: HTMLButtonElement;
+    private buttonRename!: HTMLButtonElement;
+    private buttonCopy!: HTMLButtonElement;
+    private buttonMove!: HTMLButtonElement;
+    private buttonList!: HTMLButtonElement;
+    private buttonTiles!: HTMLButtonElement;
 
     private options: ConfigInterface;
 
     private window: Window | null = null;
-    private translations: TranslationInterface = {};
+    private translations: Translations = {...EN};
     private connector: Connector;
+
+    private boxFiles: BoxFiles | null = null;
+    private boxFolders: BoxFolders | null = null;
+    private boxStatusbar: BoxStatusbar | null = null;
 
     private storages: Array<Storage> = [];
     private storageName: string = "";
@@ -64,7 +131,9 @@ class Dosiero {
 
     selectedFiles: Array<FileData> = [];
 
-    readonly document: Document = new Document();
+    document: Document = new Document();
+
+    private isOpen: boolean = false;
 
     constructor(options: ConfigInterface) {
         if (!options.mode || (options.mode !== Dosiero.MODE_WINDOW && options.mode !== Dosiero.MODE_IFRAME)) {
@@ -88,37 +157,14 @@ class Dosiero {
 
         this.options = {...createDefaults(), ...options} as ConfigInterface;
 
-        this.translations = {
-            buttonUploadAbort: "Abort",
-            buttonUploadAbortAll: "Abort all",
-            buttonUpload: "Upload",
-            buttonNewFolder: "New folder",
-            buttonCreate: "Create",
-            buttonReload: "Reload",
-            buttonDelete: "Delete",
-            buttonRename: "Rename",
-            buttonCopy: "Copy",
-            buttonMove: "Move",
-            buttonFilesList: "List",
-            buttonFilesTiles: "Tiles",
-            labelName: "Name:",
-            labelSearch: "Search:",
-            buttonSelectFile: "OK",
-            buttonClose: "Close",
-            headerNewFolder: "Create new folder",
-            headerRename: "Rename",
-            headerMessage: "Message",
-            headerCopy: "Copy to",
-            headerMove: "Move to",
-            headerUpload: "Uploading",
-            txtFiles: "files",
-            txtReallyDelete: "Do you really want to delete?",
-            txtUploadAborted: "Canceled",
-        };
-        if (typeof options.translations === "object") {
-            for (const key in options.translations) {
-                if (Object.prototype.hasOwnProperty.call(this.translations, key)) {
-                    this.translations[key] = options.translations[key];
+        this.translations = {...EN};
+        /* driven by the known keys, not by what was supplied: an unknown key is ignored, and a
+           language file that covers only part of the set keeps English for the rest */
+        const supplied = options.translations;
+        if (typeof supplied === "object" && supplied !== null) {
+            for (const key of Object.keys(this.translations) as TranslationKey[]) {
+                if (typeof supplied[key] === "string") {
+                    this.translations[key] = supplied[key];
                 }
             }
         }
@@ -127,35 +173,49 @@ class Dosiero {
         this.options.windowWidth = this.options.windowWidth || 640;
         this.options.windowHeight = this.options.windowHeight || 480;
 
+        this.connector = new Connector(this, this.options.endpoint, this.options.withCredentials === true);
+        return this;
+    }
+
+    /**
+     * Separate from the constructor because window mode calls `window.open()`, which a browser only
+     * permits while it is still handling a user gesture. Idempotent, and usable again after
+     * destroy() or after the user closed the popup with the window controls.
+     */
+    public open(): this {
+        if (this.isOpen && !this.window?.closed) {
+            this.focus();
+            return this;
+        }
+        if (this.isOpen) {
+            this.destroy();
+        }
+
         let documentFileManager: Document;
 
         if (this.options.mode === Dosiero.MODE_IFRAME) {
             documentFileManager = this.options.iframe?.contentDocument as Document;
         } else {
-            const browserLeft = window.screenX,
+            /* the constructor already replaced null with a default; read once so narrowing holds */
+            const width = this.options.windowWidth ?? 640,
+                height = this.options.windowHeight ?? 480,
+                browserLeft = window.screenX,
                 browserTop = window.screenY,
                 browserWidth: number = window.innerWidth,
                 browserHeight: number = window.innerHeight;
             let winTop: number = browserTop,
                 winLeft: number = browserLeft;
 
-            if (browserHeight > this.options.windowHeight) {
-                winTop = (browserHeight - this.options.windowHeight) / 2 + browserTop;
+            if (browserHeight > height) {
+                winTop = (browserHeight - height) / 2 + browserTop;
             }
-            if (browserWidth > this.options.windowWidth) {
-                winLeft = (browserWidth - this.options.windowWidth) / 2 + browserLeft;
+            if (browserWidth > width) {
+                winLeft = (browserWidth - width) / 2 + browserLeft;
             }
             this.window = window.open(
                 "",
                 Math.random().toString(36),
-                "width=" +
-                    this.options.windowWidth +
-                    ",height=" +
-                    this.options.windowHeight +
-                    ",top=" +
-                    winTop +
-                    ",left=" +
-                    winLeft,
+                "width=" + width + ",height=" + height + ",top=" + winTop + ",left=" + winLeft,
             );
             documentFileManager = this.window?.document as Document;
         }
@@ -165,24 +225,12 @@ class Dosiero {
         );
 
         this.document = documentFileManager;
+        this.isOpen = true;
         this.applyAppearance(documentFileManager);
         this.createPage(documentFileManager);
 
-        this.document.addEventListener(Events.STORAGES_ALL_LOADED, this);
-        this.document.addEventListener(Events.FOLDER_SELECT, this);
-        this.document.addEventListener(Events.SET_DISPLAY_FILES, this);
-        this.document.addEventListener(Events.FILE_SELECT, this);
-        this.document.addEventListener(Events.MKDIR, this);
-        this.document.addEventListener(Events.RENAME, this);
-        this.document.addEventListener(Events.COPY, this);
-        this.document.addEventListener(Events.MOVE, this);
-        this.document.addEventListener(Events.UPLOAD_START, this);
-        this.document.addEventListener(Events.UPLOAD_ABORT, this);
-        this.document.addEventListener(Events.UPLOAD_RESOLVED, this);
-        this.document.addEventListener(Events.CONNECTION_ERROR, this);
-        this.document.addEventListener(Events.SERVER_ERROR, this);
+        Dosiero.EVENTS.forEach((event) => this.document.addEventListener(event, this));
 
-        this.connector = new Connector(this, this.options.endpoint);
         // then and catch just for tests
         this.connector
             .loadStorages()
@@ -195,6 +243,17 @@ class Dosiero {
         switch (event.type) {
             case Events.STORAGES_ALL_LOADED:
                 this.storages = event.detail;
+                break;
+            /* a mutation that changed the folder tree sends back only the storage it touched; without
+               this the copy dialog would keep offering folders that have since been renamed away */
+            case Events.STORAGE_SINGLE_LOADED:
+                if (event.detail instanceof Storage) {
+                    const updated = event.detail,
+                        index = this.storages.findIndex((storage: Storage) => storage.name === updated.name);
+                    if (index > -1) {
+                        this.storages[index] = updated;
+                    }
+                }
                 break;
             case Events.FOLDER_SELECT:
                 this.storageName = event.detail.storage;
@@ -254,12 +313,12 @@ class Dosiero {
                 break;
             case Events.UPLOAD_START:
                 this.connector
-                    .upload(this.storageName, this.folderPath, event.detail)
+                    .upload(this.storageName, this.folderPath, event.detail.upload)
                     .then(() => {})
                     .catch(() => {});
                 break;
             case Events.UPLOAD_ABORT:
-                this.connector.uploadAbort(event.detail);
+                this.connector.uploadAbort(event.detail.upload.uploadId);
                 break;
             case Events.UPLOAD_RESOLVED:
                 this.connector
@@ -274,32 +333,30 @@ class Dosiero {
         }
     }
 
-    public translate(token: string): string {
+    public translate(token: TranslationKey): string {
         return this.translations[token] || token;
     }
 
-    private createPage(document: Document) {
-        this.appendCss(document);
-        this.appendHeader(document);
+    /* the parameter used to be named `document`, which shadowed the global one - the calls below
+       looked like they built nodes in the host page while in fact they did the right thing */
+    private createPage(currentDocument: Document) {
+        this.appendCss(currentDocument);
+        this.appendHeader(currentDocument);
 
-        const blockFolders = document.createElement("div");
-        document.body.appendChild(blockFolders);
-        new BoxFolders(this, blockFolders);
+        const blockFolders = currentDocument.createElement("div");
+        currentDocument.body.appendChild(blockFolders);
+        this.boxFolders = new BoxFolders(this, blockFolders);
 
-        const blockFiles = document.createElement("div");
-        document.body.appendChild(blockFiles);
+        const blockFiles = currentDocument.createElement("div");
+        currentDocument.body.appendChild(blockFiles);
 
-        new BoxFiles(this, blockFiles, this.options.filesAs || BoxFiles.MODE_FILES_LIST);
+        this.boxFiles = new BoxFiles(this, blockFiles, this.options.filesAs || BoxFiles.MODE_FILES_LIST);
 
-        this.appendFooter(document);
+        this.appendFooter(currentDocument);
     }
 
-    /**
-     * Reads the host system unless `os` forces one. `navigator.userAgentData` is the current
-     * API; `navigator.platform` is deprecated and frozen on historical values in newer
-     * browsers, so it only serves as a fallback. Anything unrecognised becomes `linux`,
-     * whose token set is the least system-specific of the three.
-     */
+    /* `navigator.platform` is deprecated and frozen, so it is only the fallback; anything
+       unrecognised becomes `linux`, the least system-specific token set */
     private static detectOs(): string {
         const platform = (
             (navigator as Navigator & {userAgentData?: {platform?: string}}).userAgentData?.platform ||
@@ -327,12 +384,8 @@ class Dosiero {
         }
     }
 
-    /**
-     * The theme first, the developer's own CSS after it. There is no @layer here on purpose:
-     * cascade layers are from 2022 and an unknown at-rule takes the whole block down with it, so
-     * on the supported baseline the manager would render unstyled. Insertion order does the same
-     * job as long as the supplied rules keep their specificity low.
-     */
+    /* insertion order rather than @layer: cascade layers are from 2022, and an unknown at-rule
+       takes the whole block down with it - on the supported baseline that means no styling at all */
     private appendCss(currentDocument: Document) {
         const head = currentDocument.querySelector("head")!,
             appendLink = (href: string) => {
@@ -343,7 +396,11 @@ class Dosiero {
                 head.appendChild(css);
             };
 
-        appendLink(this.options.theme || (this.options.assetsUrl || "") + Dosiero.THEME_DEFAULT);
+        if (this.options.theme) {
+            appendLink(this.options.theme);
+        } else {
+            appendLink((this.options.assetsUrl || Dosiero.assetsBase()) + Dosiero.THEME_DEFAULT);
+        }
 
         /* stylesheets first, styles last: a file is the broad override and an inline snippet the
            targeted tweak on top of it, so the tweak has to be the one that wins */
@@ -364,11 +421,20 @@ class Dosiero {
     }
 
     private appendHeader(currentDocument: Document) {
-        const blockHeader = document.createElement("header");
+        this.buttonUpload = currentDocument.createElement("button");
+        this.buttonMkDir = currentDocument.createElement("button");
+        this.buttonDelete = currentDocument.createElement("button");
+        this.buttonRename = currentDocument.createElement("button");
+        this.buttonCopy = currentDocument.createElement("button");
+        this.buttonMove = currentDocument.createElement("button");
+        this.buttonList = currentDocument.createElement("button");
+        this.buttonTiles = currentDocument.createElement("button");
+
+        const blockHeader = currentDocument.createElement("header");
         blockHeader.classList.add(CssSelectors.HEADER);
 
-        const group1 = document.createElement("div"),
-            inputFile = document.createElement("input");
+        const group1 = currentDocument.createElement("div"),
+            inputFile = currentDocument.createElement("input");
         group1.classList.add(CssSelectors.HEADER_BUTTONS);
         inputFile.type = "file";
         inputFile.hidden = true;
@@ -391,7 +457,7 @@ class Dosiero {
             new DialogMkDir(this);
         });
 
-        const buttonReload = document.createElement("button");
+        const buttonReload = currentDocument.createElement("button");
         buttonReload.dataset.action = "reload";
         this.appendIcon(buttonReload, "buttonReload");
         buttonReload.addEventListener("click", () => {
@@ -404,7 +470,7 @@ class Dosiero {
         group1.appendChild(buttonReload);
         blockHeader.appendChild(group1);
 
-        const group2 = document.createElement("div");
+        const group2 = currentDocument.createElement("div");
         group2.classList.add(CssSelectors.HEADER_BUTTONS);
 
         this.buttonDelete.dataset.action = "delete";
@@ -412,7 +478,7 @@ class Dosiero {
         this.buttonDelete.disabled = true;
         this.buttonDelete.addEventListener("click", () => {
             if (this.selectedFiles) {
-                const buttonDelete = document.createElement("button");
+                const buttonDelete = currentDocument.createElement("button");
                 buttonDelete.innerText = this.translate("buttonDelete");
                 buttonDelete.type = "submit";
                 buttonDelete.addEventListener("click", (event) => {
@@ -424,7 +490,6 @@ class Dosiero {
         });
         group2.appendChild(this.buttonDelete);
 
-        this.buttonRename = document.createElement("button");
         this.buttonRename.dataset.action = "rename";
         this.appendIcon(this.buttonRename, "buttonRename");
         this.buttonRename.disabled = true;
@@ -435,7 +500,6 @@ class Dosiero {
         });
         group2.appendChild(this.buttonRename);
 
-        this.buttonCopy = document.createElement("button");
         this.buttonCopy.dataset.action = "copy";
         this.appendIcon(this.buttonCopy, "buttonCopy");
         this.buttonCopy.disabled = true;
@@ -446,7 +510,6 @@ class Dosiero {
         });
         group2.appendChild(this.buttonCopy);
 
-        this.buttonMove = document.createElement("button");
         this.buttonMove.dataset.action = "move";
         this.appendIcon(this.buttonMove, "buttonMove");
         this.buttonMove.disabled = true;
@@ -458,7 +521,7 @@ class Dosiero {
         group2.appendChild(this.buttonMove);
         blockHeader.appendChild(group2);
 
-        const group3 = document.createElement("div");
+        const group3 = currentDocument.createElement("div");
         group3.classList.add(CssSelectors.HEADER_BUTTONS);
 
         this.appendIcon(this.buttonList, "buttonFilesList");
@@ -478,15 +541,15 @@ class Dosiero {
         this.setButtonsDisplayFiles(BoxFiles.MODE_FILES_LIST); // same as default mode in BoxFiles
         blockHeader.appendChild(group3);
 
-        const groupSearch = document.createElement("div"),
-            groupSearchInner = document.createElement("p"),
-            labelSearch = document.createElement("label"),
-            iconSearch = document.createElement("span");
+        const groupSearch = currentDocument.createElement("div"),
+            groupSearchInner = currentDocument.createElement("p"),
+            labelSearch = currentDocument.createElement("label"),
+            iconSearch = currentDocument.createElement("span");
         groupSearch.classList.add(CssSelectors.HEADER_SEARCH);
         labelSearch.setAttribute("for", "fSearch");
         iconSearch.classList.add(CssSelectors.ICON);
         iconSearch.textContent = this.translate("labelSearch");
-        const inputSearch = document.createElement("input");
+        const inputSearch = currentDocument.createElement("input");
         inputSearch.type = "search";
         inputSearch.id = "fSearch";
         inputSearch.placeholder = this.translate("labelSearch");
@@ -509,10 +572,10 @@ class Dosiero {
         currentDocument.body.appendChild(blockHeader);
     }
 
-    private appendIcon(button: HTMLButtonElement, buttonText: string) {
-        const innerIcon = document.createElement("span");
+    private appendIcon(button: HTMLButtonElement, buttonText: TranslationKey) {
+        const innerIcon = this.document.createElement("span");
         innerIcon.classList.add(CssSelectors.ICON);
-        const innerText = document.createElement("span");
+        const innerText = this.document.createElement("span");
         innerText.innerText = this.translate(buttonText);
         button.title = this.translate(buttonText);
         button.appendChild(innerText);
@@ -520,15 +583,17 @@ class Dosiero {
     }
 
     private appendFooter(currentDocument: Document) {
-        const blockFooter = document.createElement("footer");
+        this.buttonSelectFile = currentDocument.createElement("button");
+
+        const blockFooter = currentDocument.createElement("footer");
         blockFooter.classList.add(CssSelectors.FOOTER);
 
-        const blockStatusbar = document.createElement("div");
+        const blockStatusbar = currentDocument.createElement("div");
         blockStatusbar.classList.add(CssSelectors.FOOTER_STATUSBAR);
         blockFooter.appendChild(blockStatusbar);
-        new BoxStatusbar(this, blockStatusbar);
+        this.boxStatusbar = new BoxStatusbar(this, blockStatusbar);
 
-        const blockButtons = document.createElement("div");
+        const blockButtons = currentDocument.createElement("div");
         blockButtons.classList.add(CssSelectors.FOOTER_BUTTONS);
         blockFooter.appendChild(blockButtons);
         this.buttonSelectFile.innerText = this.translate("buttonSelectFile");
@@ -536,11 +601,17 @@ class Dosiero {
         this.buttonSelectFile.disabled = true;
         this.buttonSelectFile.addEventListener("click", this.onSelectFile.bind(this));
         blockButtons.appendChild(this.buttonSelectFile);
-        const buttonClose = document.createElement("button");
-        buttonClose.innerText = this.translate("buttonClose");
-        buttonClose.dataset.action = "close";
-        buttonClose.addEventListener("click", this.onClose.bind(this));
-        blockButtons.appendChild(buttonClose);
+
+        /* only in window mode: an embedded manager has no window to close, so the button would
+           leave an empty rectangle on the page. A popup page that embeds the manager in an iframe
+           - CKEditor's file browser, for instance - owns its window and puts its own Cancel there. */
+        if (this.options.mode === Dosiero.MODE_WINDOW) {
+            const buttonClose = currentDocument.createElement("button");
+            buttonClose.innerText = this.translate("buttonClose");
+            buttonClose.dataset.action = "close";
+            buttonClose.addEventListener("click", this.close.bind(this));
+            blockButtons.appendChild(buttonClose);
+        }
 
         currentDocument.body.appendChild(blockFooter);
     }
@@ -549,10 +620,31 @@ class Dosiero {
         if (typeof this.options.onSelectFile === "function") {
             this.options.onSelectFile(this.selectedFiles);
         }
-        this.onClose();
+        this.close();
     }
 
-    private onClose() {
+    /* closing an iframe instance replaces the <html> element but not the Document, so without this
+       a second manager over the same iframe would handle every event twice - the normal case for
+       TinyMCE, whose file_picker_callback builds one on every click. Safe to call again. */
+    public destroy() {
+        /* an upload outlives the manager otherwise: the transfer keeps running and its handlers
+           dispatch onto a document nothing listens on any more */
+        this.connector.abortAll();
+        Dosiero.EVENTS.forEach((event) => this.document.removeEventListener(event, this));
+        this.boxFiles?.destroy();
+        this.boxFolders?.destroy();
+        this.boxStatusbar?.destroy();
+        this.boxFiles = null;
+        this.boxFolders = null;
+        this.boxStatusbar = null;
+        this.isOpen = false;
+    }
+
+    /* the way out for an embedded manager, which has no Close button of its own: tears the instance
+       down, empties the iframe and calls the integrator's onClose. The window mode button uses it too. */
+    public close() {
+        this.destroy();
+
         if (this.window) {
             this.window.close();
         }
@@ -570,10 +662,8 @@ class Dosiero {
     }
 
     private setButtons() {
-        const current = this.storages.filter((storage: Storage) => {
-            return storage.name === this.storageName;
-        });
-        const isReadOnly = current[0] === undefined ? false : current[0].read_only;
+        const current = this.currentStorageInfo();
+        const isReadOnly = current === null ? false : current.read_only;
         this.buttonMkDir.disabled = isReadOnly;
         this.buttonUpload.disabled = isReadOnly;
         this.buttonDelete.disabled = this.selectedFiles.length === 0 || isReadOnly;
@@ -600,6 +690,11 @@ class Dosiero {
 
     currentStorage(): string {
         return this.storageName;
+    }
+
+    /** Null until the storages have been loaded, so callers must handle its absence. */
+    currentStorageInfo(): Storage | null {
+        return this.storages.find((storage: Storage) => storage.name === this.storageName) ?? null;
     }
 
     currentPath(): string {

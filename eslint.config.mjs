@@ -3,7 +3,8 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-    {ignores: ["dist/**", "coverage/**"]},
+    // the fixtures are a consumer's code, typechecked by the consumer's own tsconfig in the suite
+    {ignores: ["dist/**", "coverage/**", "tests-consumer/fixtures/**"]},
     eslint.configs.recommended,
     tseslint.configs.recommended,
     prettier,
@@ -11,7 +12,13 @@ export default tseslint.config(
         languageOptions: {
             parserOptions: {
                 projectService: {
-                    allowDefaultProject: ["eslint.config.mjs", "jest.config.js", "postcss.config.js", "scripts/*.mjs"],
+                    allowDefaultProject: [
+                        "eslint.config.mjs",
+                        "jest.config.js",
+                        "postcss.config.js",
+                        "scripts/*.mjs",
+                        "tests-consumer/*.mjs",
+                    ],
                 },
                 tsconfigRootDir: import.meta.dirname,
             },
@@ -36,9 +43,10 @@ export default tseslint.config(
         },
     },
     {
-        files: ["scripts/**/*.mjs"],
+        files: ["scripts/**/*.mjs", "tests-consumer/*.mjs"],
         languageOptions: {
-            globals: {console: "readonly", process: "readonly"},
+            // document: the callbacks handed to page.evaluate() run in the browser, not in Node
+            globals: {console: "readonly", process: "readonly", document: "readonly"},
         },
     },
     {

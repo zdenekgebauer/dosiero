@@ -46,21 +46,22 @@ describe("ConnectorMkDir", () => {
         expect(spyError).toHaveBeenCalled();
     });
 
-    it("should trigger event invalid request", () => {
+    it("should trigger event invalid request", async () => {
         const xhrMock = createXHRMock(JSON.stringify({msg: "invalid request"}), 400),
             dosieroMock = createDosieroMock(),
             spyError = jest.fn();
         dosieroMock.document.addEventListener(Events.CONNECTION_ERROR, spyError);
 
         const connector = new Connector(dosieroMock, "https://localhost/");
-        connector.mkdir("local", "/", "new-folder").catch(() => {});
+        const pending = connector.mkdir("local", "/", "new-folder").catch(() => {});
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect(spyError).toHaveBeenCalled();
         expect(spyError.mock.calls[0][0].detail).toEqual("invalid request");
     });
 
-    it("should trigger event after make directory", () => {
+    it("should trigger event after make directory", async () => {
         const expectFiles = [
                 {
                     name: "file1.txt",
@@ -96,8 +97,9 @@ describe("ConnectorMkDir", () => {
         dosieroMock.document.addEventListener(Events.STORAGE_SINGLE_LOADED, spyLoadStorage);
 
         const connector = new Connector(dosieroMock, "https://localhost/");
-        connector.mkdir("local", "/", "new-folder");
+        const pending = connector.mkdir("local", "/", "new-folder");
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect(xhrMock.open).toHaveBeenCalledWith(
             "POST",
@@ -110,10 +112,10 @@ describe("ConnectorMkDir", () => {
         expect(spyLoad).toHaveBeenCalled();
         expect(spyLoad.mock.calls[0][0].detail).toEqual(expectFiles);
         expect(spyLoadStorage).toHaveBeenCalled();
-        expect(spyLoadStorage.mock.calls[0][0].detail).toEqual(expectStorage);
+        expect(spyLoadStorage.mock.calls[0][0].detail).toMatchObject(expectStorage);
     });
 
-    it("should not trigger storage event if response has no storage", () => {
+    it("should not trigger storage event if response has no storage", async () => {
         const xhrMock = createXHRMock(JSON.stringify({files: []})),
             dosieroMock = createDosieroMock(),
             spyLoad = jest.fn(),
@@ -122,8 +124,9 @@ describe("ConnectorMkDir", () => {
         dosieroMock.document.addEventListener(Events.STORAGE_SINGLE_LOADED, spyLoadStorage);
 
         const connector = new Connector(dosieroMock, "https://localhost/");
-        connector.mkdir("local", "/", "new-folder");
+        const pending = connector.mkdir("local", "/", "new-folder");
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect(spyLoad).toHaveBeenCalled();
         expect(spyLoadStorage).not.toHaveBeenCalled();

@@ -6,10 +6,34 @@
   "keywords": [
     "file-manager",
     "tinymce",
+    "hugerte",
     "ckeditor"
   ],
-  "main": "dist/dosiero.umd.js",
-  "module": "dist/dosiero.esm.js",
+  "license": "MIT",
+  "homepage": "https://dosiero.zdenekgebauer.cz/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zdenekgebauer/dosiero.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zdenekgebauer/dosiero/issues"
+  },
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "main": "./dist/dosiero.min.cjs",
+  "module": "./dist/dosiero.min.mjs",
+  "unpkg": "./dist/dosiero.umd.min.js",
+  "jsdelivr": "./dist/dosiero.umd.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/dosiero.min.mjs",
+      "require": "./dist/dosiero.min.cjs"
+    },
+    "./langs/*": "./dist/langs/*",
+    "./themes/*": "./dist/themes/*",
+    "./package.json": "./package.json"
+  },
   "engines": {
     "node": ">=22.12.0"
   },
@@ -33,23 +57,31 @@
     "vite": "^8.2.2"
   },
   "scripts": {
-    "build": "npm run build:lib && npm run build:themes",
+    "build": "npm run clean && npm run build:lib && npm run build:types && npm run build:langs && npm run build:themes",
+    "build:langs": "node scripts/build-langs.mjs",
     "build:lib": "vite build --mode development && vite build --mode production",
     "build:themes": "vite build --config vite.config.themes.mts --mode development && vite build --config vite.config.themes.mts --mode production",
-    "start": "vite",
+    "build:types": "tsc -p tsconfig.build.json",
+    "clean": "node --eval \"fs.rmSync('dist', {recursive: true, force: true})\"",
+    "coverage": "jest --coverage=true",
     "docs:css": "node scripts/generate-css-reference.mjs",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "prepublishOnly": "npm run build && npm run docs:css -- --check && npm run build:langs -- --check && npm test",
+    "start": "vite",
     "test": "jest",
-    "coverage": "jest --coverage=true",
+    "test:consumer": "node tests-consumer/run.mjs",
+    "test:consumer:self": "node tests-consumer/self-test.mjs",
     "test:visual": "npm run build && playwright test",
-    "test:visual:update": "npm run build && playwright test --update-snapshots"
+    "test:visual:update": "npm run build && playwright test --update-snapshots",
+    "typecheck": "tsc --noEmit"
   },
   "files": [
     "dist/",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD-PARTY.md"
   ]
 }

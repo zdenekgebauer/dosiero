@@ -6,187 +6,149 @@ import {Dosiero} from "./Dosiero";
 import Upload from "./Upload";
 import {ApiFile, ApiFolder, ApiResponse, ApiStorage} from "./ApiResponse";
 
+interface PendingUpload {
+    xhr: XMLHttpRequest;
+    aborted: boolean;
+}
+
 export default class Connector {
+    /* A custom header is what makes the browser preflight a cross-origin request, which is what
+       stops a form on someone else's page from reaching the endpoint. The value is not a secret -
+       it carries the protocol version the client speaks. */
+    static readonly PROTOCOL_HEADER = "X-Dosiero-Protocol";
+    static readonly PROTOCOL_VERSION = "1";
+    /** XMLHttpRequest defaults to no limit, which leaves an unanswered request pending forever. */
+    static readonly DEFAULT_TIMEOUT = 30000;
+
     private readonly endpoint: string;
     private readonly app: Dosiero;
-    private uploads: Map<string, XMLHttpRequest> = new Map();
+    private readonly withCredentials: boolean;
+    private readonly timeout: number;
+    private uploads: Map<string, PendingUpload> = new Map();
+    /* responses arrive in whatever order the server and the network produce them, so a listing is
+       only worth showing while it is still the one that was asked for last */
+    private listGeneration: number = 0;
 
-    constructor(app: Dosiero, endpoint: string) {
+    constructor(
+        app: Dosiero,
+        endpoint: string,
+        withCredentials: boolean = false,
+        timeout: number = Connector.DEFAULT_TIMEOUT,
+    ) {
         this.app = app;
         this.endpoint = endpoint;
+        this.withCredentials = withCredentials;
+        this.timeout = timeout;
     }
 
+    /* every request goes through here, so the header cannot be forgotten on one of them - and it is
+       the header, not its value, that makes the browser preflight a request from another origin */
+    private prepare(xhr: XMLHttpRequest, method: string, url: string): void {
+        xhr.open(method, url, true);
+        xhr.setRequestHeader(Connector.PROTOCOL_HEADER, Connector.PROTOCOL_VERSION);
+        xhr.timeout = this.timeout;
+        if (this.withCredentials) {
+            xhr.withCredentials = true;
+        }
+    }
+
+    /* the endpoint may carry parameters of its own - appending "?" unconditionally turned
+       /api?tenant=1 into a url where action ended up as part of the tenant value */
     private createUrl(action: string, storage: string = "", path: string = ""): string {
-        const params = new URLSearchParams();
-        params.set("action", action);
+        const url = new URL(this.endpoint);
+        url.hash = "";
+        url.searchParams.set("action", action);
         if (storage !== "") {
-            params.set("storage", storage);
+            url.searchParams.set("storage", storage);
         }
         if (path !== "") {
-            params.set("path", path);
+            url.searchParams.set("path", path);
         }
-        return this.endpoint + "?" + params.toString();
+        return url.toString();
+    }
+
+    /* the single place a plain request terminates: a copy of this in every method is how the timeout
+       handler came to be registered eight times while xhr.timeout was set nowhere */
+    private request(method: string, url: string, body: FormData | null = null): Promise<ApiResponse> {
+        const xhr = new window.XMLHttpRequest();
+        return new Promise<ApiResponse>((resolve, reject) => {
+            xhr.onreadystatechange = () => {
+                if (xhr.readyState !== 4) {
+                    return;
+                }
+                const json = Connector.parseJson(xhr);
+                if (json === null) {
+                    this.handleErrorResponse(xhr);
+                    reject(new Error("invalid response"));
+                    return;
+                }
+                resolve(json);
+            };
+            xhr.ontimeout = () => {
+                this.handleTimeoutResponse();
+                reject(new Error("timeout"));
+            };
+            this.prepare(xhr, method, url);
+            xhr.send(body);
+        });
+    }
+
+    /* a listing that is no longer the current one is dropped rather than rendered: the folder it
+       describes is not the folder the user is looking at, and the next operation would be aimed at
+       a name that is not there */
+    private dispatchListing(json: ApiResponse, generation: number): void {
+        if (generation !== this.listGeneration) {
+            return;
+        }
+        this.app.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: this.toFiles(json.files)}));
+        if (json.storage) {
+            this.app.document.dispatchEvent(
+                new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: this.toStorage(json.storage)}),
+            );
+        }
     }
 
     async loadStorages(): Promise<void> {
-        const xhr = new window.XMLHttpRequest(),
-            url = this.createUrl("storages");
-        return new Promise((resolve, reject) => {
-            xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4) {
-                    const json = Connector.parseJson(xhr);
-                    if (json) {
-                        this.app.document.dispatchEvent(
-                            new CustomEvent(Events.STORAGES_ALL_LOADED, {detail: this.toStorages(json.storages)}),
-                        );
-                        resolve();
-                    } else {
-                        this.handleErrorResponse(xhr);
-                        reject();
-                    }
-                }
-            };
-            xhr.ontimeout = () => {
-                this.handleTimeoutResponse();
-                reject();
-            };
-            xhr.open("GET", url, true);
-            xhr.send(null);
-        });
+        const json = await this.request("GET", this.createUrl("storages"));
+        this.app.document.dispatchEvent(
+            new CustomEvent(Events.STORAGES_ALL_LOADED, {detail: this.toStorages(json.storages)}),
+        );
     }
 
     async loadFiles(storage: string, path: string = "", forceLoad: boolean = false): Promise<void> {
-        const xhr = new window.XMLHttpRequest(),
-            url = this.createUrl(forceLoad ? "files-reload" : "files", storage, path);
-        return new Promise((resolve, reject) => {
-            xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4) {
-                    const json = Connector.parseJson(xhr);
-                    if (json) {
-                        this.app.document.dispatchEvent(
-                            new CustomEvent(Events.FILES_LOADED, {detail: this.toFiles(json.files)}),
-                        );
-                        resolve();
-                    } else {
-                        this.handleErrorResponse(xhr);
-                        reject();
-                    }
-                }
-            };
-            xhr.ontimeout = () => {
-                this.handleTimeoutResponse();
-                reject();
-            };
-            xhr.open("GET", url, true);
-            xhr.send(null);
-        });
+        const generation = ++this.listGeneration,
+            json = await this.request("GET", this.createUrl(forceLoad ? "files-reload" : "files", storage, path));
+        this.dispatchListing(json, generation);
     }
 
     async mkdir(storage: string, path: string, folder: string): Promise<void> {
-        const xhr = new window.XMLHttpRequest(),
-            url = this.createUrl("mkdir", storage, path),
-            formData = new FormData();
+        const formData = new FormData();
         formData.append("folder", folder);
-        return new Promise((resolve, reject) => {
-            xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4) {
-                    const json = Connector.parseJson(xhr);
-                    if (json) {
-                        this.app.document.dispatchEvent(
-                            new CustomEvent(Events.FILES_LOADED, {detail: this.toFiles(json.files)}),
-                        );
-                        if (json.storage) {
-                            this.app.document.dispatchEvent(
-                                new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: this.toStorage(json.storage)}),
-                            );
-                        }
-                        resolve();
-                    } else {
-                        this.handleErrorResponse(xhr);
-                        reject();
-                    }
-                }
-            };
-            xhr.ontimeout = () => {
-                this.handleTimeoutResponse();
-                reject();
-            };
-            xhr.open("POST", url, true);
-            xhr.send(formData);
-        });
+
+        const generation = ++this.listGeneration,
+            json = await this.request("POST", this.createUrl("mkdir", storage, path), formData);
+        this.dispatchListing(json, generation);
     }
 
     async delete(storage: string, path: string, files: Array<FileData>): Promise<void> {
-        const xhr = new window.XMLHttpRequest(),
-            url = this.createUrl("delete", storage, path),
-            formData = new FormData();
+        const formData = new FormData();
         for (const file of files) {
             formData.append("files[]", file.name);
         }
 
-        return new Promise((resolve, reject) => {
-            xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4) {
-                    const json = Connector.parseJson(xhr);
-                    if (json) {
-                        this.app.document.dispatchEvent(
-                            new CustomEvent(Events.FILES_LOADED, {detail: this.toFiles(json.files)}),
-                        );
-                        if (json.storage) {
-                            this.app.document.dispatchEvent(
-                                new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: this.toStorage(json.storage)}),
-                            );
-                        }
-                        resolve();
-                    } else {
-                        this.handleErrorResponse(xhr);
-                        reject();
-                    }
-                }
-            };
-            xhr.ontimeout = () => {
-                this.handleTimeoutResponse();
-                reject();
-            };
-            xhr.open("POST", url, true);
-            xhr.send(formData);
-        });
+        const generation = ++this.listGeneration,
+            json = await this.request("POST", this.createUrl("delete", storage, path), formData);
+        this.dispatchListing(json, generation);
     }
 
     async rename(storage: string, path: string, oldName: string, newName: string): Promise<void> {
-        const xhr = new window.XMLHttpRequest(),
-            url = this.createUrl("rename", storage, path),
-            formData = new FormData();
+        const formData = new FormData();
         formData.append("old", oldName);
         formData.append("new", newName);
 
-        return new Promise((resolve, reject) => {
-            xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4) {
-                    const json = Connector.parseJson(xhr);
-                    if (json) {
-                        this.app.document.dispatchEvent(
-                            new CustomEvent(Events.FILES_LOADED, {detail: this.toFiles(json.files)}),
-                        );
-                        if (json.storage) {
-                            this.app.document.dispatchEvent(
-                                new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: this.toStorage(json.storage)}),
-                            );
-                        }
-                        resolve();
-                    } else {
-                        this.handleErrorResponse(xhr);
-                        reject();
-                    }
-                }
-            };
-            xhr.ontimeout = () => {
-                this.handleTimeoutResponse();
-                reject();
-            };
-            xhr.open("POST", url, true);
-            xhr.send(formData);
-        });
+        const generation = ++this.listGeneration,
+            json = await this.request("POST", this.createUrl("rename", storage, path), formData);
+        this.dispatchListing(json, generation);
     }
 
     async copy(
@@ -196,46 +158,10 @@ export default class Connector {
         targetStorage: string = "",
         targetPath: string = "",
     ): Promise<void> {
-        const xhr = new window.XMLHttpRequest(),
-            url = this.createUrl("copy", storage, path),
-            formData = new FormData();
-        for (const file of files) {
-            formData.append("files[]", file.name);
-        }
-        if (targetStorage !== "") {
-            formData.append("target_storage", targetStorage);
-        }
-        if (targetPath !== "") {
-            formData.append("target_path", targetPath);
-        }
-
-        return new Promise((resolve, reject) => {
-            xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4) {
-                    const json = Connector.parseJson(xhr);
-                    if (json) {
-                        this.app.document.dispatchEvent(
-                            new CustomEvent(Events.FILES_LOADED, {detail: this.toFiles(json.files)}),
-                        );
-                        if (json.storage) {
-                            this.app.document.dispatchEvent(
-                                new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: this.toStorage(json.storage)}),
-                            );
-                        }
-                        resolve();
-                    } else {
-                        this.handleErrorResponse(xhr);
-                        reject();
-                    }
-                }
-            };
-            xhr.ontimeout = () => {
-                this.handleTimeoutResponse();
-                reject();
-            };
-            xhr.open("POST", url, true);
-            xhr.send(formData);
-        });
+        const formData = Connector.transferData(files, targetStorage, targetPath),
+            generation = ++this.listGeneration,
+            json = await this.request("POST", this.createUrl("copy", storage, path), formData);
+        this.dispatchListing(json, generation);
     }
 
     async move(
@@ -245,9 +171,14 @@ export default class Connector {
         targetStorage: string = "",
         targetPath: string = "",
     ): Promise<void> {
-        const xhr = new window.XMLHttpRequest(),
-            url = this.createUrl("move", storage, path),
-            formData = new FormData();
+        const formData = Connector.transferData(files, targetStorage, targetPath),
+            generation = ++this.listGeneration,
+            json = await this.request("POST", this.createUrl("move", storage, path), formData);
+        this.dispatchListing(json, generation);
+    }
+
+    private static transferData(files: Array<FileData>, targetStorage: string, targetPath: string): FormData {
+        const formData = new FormData();
         for (const file of files) {
             formData.append("files[]", file.name);
         }
@@ -257,34 +188,7 @@ export default class Connector {
         if (targetPath !== "") {
             formData.append("target_path", targetPath);
         }
-
-        return new Promise((resolve, reject) => {
-            xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4) {
-                    const json = Connector.parseJson(xhr);
-                    if (json) {
-                        this.app.document.dispatchEvent(
-                            new CustomEvent(Events.FILES_LOADED, {detail: this.toFiles(json.files)}),
-                        );
-                        if (json.storage) {
-                            this.app.document.dispatchEvent(
-                                new CustomEvent(Events.STORAGE_SINGLE_LOADED, {detail: this.toStorage(json.storage)}),
-                            );
-                        }
-                        resolve();
-                    } else {
-                        this.handleErrorResponse(xhr);
-                        reject();
-                    }
-                }
-            };
-            xhr.ontimeout = () => {
-                this.handleTimeoutResponse();
-                reject();
-            };
-            xhr.open("POST", url, true);
-            xhr.send(formData);
-        });
+        return formData;
     }
 
     private toStorages(storages: ApiStorage[] | undefined): Storage[] {
@@ -296,7 +200,13 @@ export default class Connector {
     }
 
     private toStorage(json: ApiStorage): Storage {
-        return new Storage(json.name, json.read_only, this.toStorageFoldersData(json.folders));
+        return new Storage(
+            json.name,
+            json.read_only,
+            this.toStorageFoldersData(json.folders),
+            json.max_file_size ?? 0,
+            json.allowed_extensions ?? [],
+        );
     }
 
     private toStorageFoldersData(folders: ApiFolder[] | undefined): StorageFolder[] {
@@ -323,55 +233,20 @@ export default class Connector {
         return result;
     }
 
+    /* upload keeps its own XMLHttpRequest because fetch cannot report the progress of data it is
+       sending, and that progress is the whole point of the dialog */
     async upload(storage: string, path: string, upload: Upload): Promise<void> {
         const xhr = new window.XMLHttpRequest(),
             url = this.createUrl("upload", storage, path),
             formData = new FormData();
-        this.uploads.set(upload.uploadId, xhr);
+        this.uploads.set(upload.uploadId, {xhr: xhr, aborted: false});
 
         formData.append("file", upload.file);
 
-        return new Promise((resolve, reject) => {
-            xhr.upload.onload = () => {
-                upload.resolved = true;
-                this.app.document.dispatchEvent(
-                    new CustomEvent(Events.UPLOAD_END, {
-                        detail: {
-                            upload: upload,
-                        },
-                    }),
-                );
-                resolve();
-            };
-            xhr.upload.ontimeout = () => {
-                upload.resolved = true;
-                this.app.document.dispatchEvent(
-                    new CustomEvent(Events.UPLOAD_ERROR, {
-                        detail: {
-                            upload: upload,
-                        },
-                    }),
-                );
-                reject();
-            };
-
-            xhr.upload.onerror = () => {
-                upload.resolved = true;
-                this.app.document.dispatchEvent(
-                    new CustomEvent(Events.UPLOAD_ERROR, {
-                        detail: {
-                            upload: upload,
-                        },
-                    }),
-                );
-                this.handleErrorResponse(xhr);
-                reject();
-            };
-
-            xhr.upload.onabort = () => {
-                upload.resolved = true;
-            };
-
+        return new Promise<void>((resolve, reject) => {
+            /* the upload object reports how much has been sent and nothing else. Whether the file was
+               stored is in the server's answer, so resolving here reported a rejected upload - and
+               every refusal, from a wrong type to a full disk - as a success. */
             xhr.upload.onprogress = (event) => {
                 this.app.document.dispatchEvent(
                     new CustomEvent(Events.UPLOAD_PROGRESS, {
@@ -383,18 +258,71 @@ export default class Connector {
                     }),
                 );
             };
-            xhr.open("POST", url, true);
+            xhr.onreadystatechange = () => {
+                if (xhr.readyState !== 4) {
+                    return;
+                }
+                const aborted = this.uploads.get(upload.uploadId)?.aborted === true;
+                this.settleUpload(upload);
+                if (aborted) {
+                    reject(new Error("aborted"));
+                    return;
+                }
+                const json = Connector.parseJson(xhr);
+                if (json === null) {
+                    this.dispatchUpload(Events.UPLOAD_ERROR, upload);
+                    this.handleErrorResponse(xhr);
+                    reject(new Error("upload refused"));
+                    return;
+                }
+                this.dispatchUpload(Events.UPLOAD_END, upload);
+                resolve();
+            };
+            xhr.ontimeout = () => {
+                this.settleUpload(upload);
+                this.dispatchUpload(Events.UPLOAD_ERROR, upload);
+                this.handleTimeoutResponse();
+                reject(new Error("timeout"));
+            };
+            this.prepare(xhr, "POST", url);
             xhr.send(formData);
         });
     }
 
-    uploadAbort(uploadId: string) {
-        if (this.uploads.has(uploadId)) {
-            this.uploads.get(uploadId)!.abort();
+    uploadAbort(uploadId: string): void {
+        const pending = this.uploads.get(uploadId);
+        if (pending === undefined) {
+            return;
         }
+        /* abort() drives readyState to 4 and fires readystatechange before the abort event, so
+           without the flag a cancelled upload would be reported to the user as a failed one */
+        pending.aborted = true;
+        pending.xhr.abort();
+    }
+
+    /** Aborts whatever is still in flight, so closing the manager does not leave requests running. */
+    abortAll(): void {
+        this.uploads.forEach((pending: PendingUpload, uploadId: string) => {
+            this.uploadAbort(uploadId);
+        });
+    }
+
+    private settleUpload(upload: Upload): void {
+        upload.resolved = true;
+        this.uploads.delete(upload.uploadId);
+    }
+
+    private dispatchUpload(event: Events, upload: Upload): void {
+        this.app.document.dispatchEvent(new CustomEvent(event, {detail: {upload: upload}}));
     }
 
     private handleErrorResponse(xhr: XMLHttpRequest) {
+        /* status 0 is a request that never got an answer - refused connection, DNS, CORS, abort.
+           Calling that an invalid response pointed the user at the server instead of the network. */
+        if (xhr.status === 0) {
+            this.app.document.dispatchEvent(new CustomEvent(Events.CONNECTION_ERROR, {detail: "connection failed"}));
+            return;
+        }
         let message: string = "no message";
         try {
             const json = JSON.parse(xhr.response);
@@ -413,14 +341,33 @@ export default class Connector {
         this.app.document.dispatchEvent(new CustomEvent(Events.CONNECTION_ERROR, {detail: "timeout"}));
     }
 
+    /* a body can be valid JSON and still carry the wrong shape; the conversions below assume arrays,
+       and the TypeError they threw escaped the promise executor and left it pending for good */
     private static parseJson(xhr: XMLHttpRequest): ApiResponse | null {
-        if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-                return JSON.parse(xhr.response);
-            } catch {
-                /* not JSON - the caller reports it as a server error */
-            }
+        if (xhr.status < 200 || xhr.status >= 300) {
+            return null;
         }
-        return null;
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(xhr.response);
+        } catch {
+            return null;
+        }
+        /* an array is an object too, and every field below would read undefined on it - the response
+           would pass for an empty but valid one */
+        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+            return null;
+        }
+        const json = parsed as ApiResponse;
+        if (json.files !== undefined && !Array.isArray(json.files)) {
+            return null;
+        }
+        if (json.storages !== undefined && !Array.isArray(json.storages)) {
+            return null;
+        }
+        if (json.storage !== undefined && (json.storage === null || typeof json.storage !== "object")) {
+            return null;
+        }
+        return json;
     }
 }

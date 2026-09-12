@@ -5,6 +5,7 @@ import {Events} from "./Events";
 import {Dosiero} from "./Dosiero";
 
 export default class BoxStatusbar {
+    private readonly app: Dosiero;
     private readonly box: HTMLElement;
     private readonly placeholderName: HTMLSpanElement;
     private readonly placeholderSize: HTMLSpanElement;
@@ -12,23 +13,29 @@ export default class BoxStatusbar {
     private readonly translationFiles: string;
 
     constructor(app: Dosiero, box: HTMLElement) {
+        this.app = app;
         this.translationFiles = app.translate("txtFiles");
         this.box = box;
         this.box.hidden = true;
 
-        this.placeholderName = document.createElement("span");
+        this.placeholderName = app.document.createElement("span");
         this.placeholderName.classList.add(CssSelectors.STATUSBAR_ITEM, CssSelectors.STATUSBAR_NAME);
         this.box.appendChild(this.placeholderName);
 
-        this.placeholderSize = document.createElement("span");
+        this.placeholderSize = app.document.createElement("span");
         this.placeholderSize.classList.add(CssSelectors.STATUSBAR_ITEM, CssSelectors.STATUSBAR_SIZE);
         this.box.appendChild(this.placeholderSize);
 
-        this.placeholderDate = document.createElement("span");
+        this.placeholderDate = app.document.createElement("span");
         this.placeholderDate.classList.add(CssSelectors.STATUSBAR_ITEM, CssSelectors.STATUSBAR_DATE);
         this.box.appendChild(this.placeholderDate);
 
         app.document.addEventListener(Events.FILE_SELECT, this);
+    }
+
+    /** Releases the listener this box put on the manager's document. See Dosiero.destroy(). */
+    public destroy() {
+        this.app.document.removeEventListener(Events.FILE_SELECT, this);
     }
 
     public handleEvent(event: CustomEvent) {

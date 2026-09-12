@@ -17,7 +17,7 @@ and reads correctly once the icon is a mask tinted by a single token.
 
 The files carry no `fill` attribute. They are used as `mask-image`, so the colour comes from
 `--dsr-icon-color` and never from the file. Re-adding a `fill` would silently break theme
-overrides — see `openspec/changes/add-theming-api/`.
+overrides, which is the whole point of tinting them through a token.
 
 | File in this directory | Upstream file                         |
 | ---------------------- | ------------------------------------- |

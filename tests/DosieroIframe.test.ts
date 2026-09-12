@@ -1,6 +1,8 @@
 import {CssSelectors} from "../src/CssSelectors";
 import {Dosiero} from "../src/Dosiero";
 import ConfigInterface from "../src/ConfigInterface";
+import TranslationInterface from "../src/TranslationInterface";
+import {TranslationKey} from "../src/Translations";
 import {Events} from "../src/Events";
 import BoxFiles from "../src/BoxFiles";
 import {FileData} from "../src/FileData";
@@ -8,9 +10,28 @@ import Upload from "../src/Upload";
 import Storage from "../src/Storage";
 
 describe("DosieroIframe", () => {
-    let iframeTest: HTMLIFrameElement, iframeDocument: Document, configDosiero: ConfigInterface;
+    let iframeTest: HTMLIFrameElement,
+        iframeDocument: Document,
+        configDosiero: ConfigInterface,
+        xhrMock: Partial<XMLHttpRequest>;
 
     const oldXMLHttpRequest = window.XMLHttpRequest;
+
+    /* every open() asks the server for the storages, so the mock belongs to the whole suite: an
+       unmocked jsdom XMLHttpRequest really connects to the endpoint, which leaves requests in
+       flight past the end of the test and keeps the jest worker from exiting */
+    beforeEach(() => {
+        xhrMock = {
+            open: jest.fn(),
+            send: jest.fn(),
+            onreadystatechange: jest.fn(),
+            setRequestHeader: jest.fn(),
+            readyState: 4,
+            status: 200,
+            response: "{}",
+        };
+        jest.spyOn(window, "XMLHttpRequest").mockImplementation(() => xhrMock as XMLHttpRequest);
+    });
 
     afterEach(() => {
         window.XMLHttpRequest = oldXMLHttpRequest;
@@ -34,18 +55,7 @@ describe("DosieroIframe", () => {
     });
 
     it("should create instance in iframe", () => {
-        const xhrMock: Partial<XMLHttpRequest> = {
-            open: jest.fn(),
-            send: jest.fn(),
-            onreadystatechange: jest.fn(),
-            setRequestHeader: jest.fn(),
-            readyState: 4,
-            status: 200,
-            response: "{}",
-        };
-        jest.spyOn(window, "XMLHttpRequest").mockImplementation(() => xhrMock as XMLHttpRequest);
-
-        new Dosiero(configDosiero);
+        new Dosiero(configDosiero).open();
 
         expect(xhrMock.open).toHaveBeenCalledWith("GET", configDosiero.endpoint + "?action=storages", true);
         expect(iframeDocument.querySelector("link")!.href).toContain("themes/default.min.css");
@@ -99,19 +109,19 @@ describe("DosieroIframe", () => {
         expect(buttonOk).toBeTruthy();
         expect(buttonOk.disabled).toBeTruthy();
 
-        const buttonClose = boxFooter.querySelector('button[data-action="close"]') as HTMLButtonElement;
-        expect(buttonClose).toBeTruthy();
-        expect(buttonClose.disabled).toBeFalsy();
+        /* an embedded manager has no window to close, so the button would only leave an empty
+           rectangle behind - the page that embeds it decides how the user backs out */
+        expect(boxFooter.querySelector('button[data-action="close"]')).toBeNull();
     });
 
-    it("close button should close instance", () => {
+    it("closes when the host page asks it to", () => {
         const mockCloseCallback = jest.fn();
 
         const clonedConfig = {...configDosiero};
         clonedConfig.onClose = mockCloseCallback;
 
-        new Dosiero(clonedConfig);
-        iframeDocument.querySelector('[data-action="close"]')!.dispatchEvent(new MouseEvent("click"));
+        const dosiero = new Dosiero(clonedConfig).open();
+        dosiero.close();
 
         expect(mockCloseCallback.mock.calls.length).toBe(1);
         expect(iframeDocument.body.textContent).toEqual("");
@@ -124,7 +134,7 @@ describe("DosieroIframe", () => {
         const clonedConfig = {...configDosiero};
         clonedConfig.onSelectFile = mockSelectCallback;
 
-        new Dosiero(clonedConfig);
+        new Dosiero(clonedConfig).open();
         iframeDocument.querySelector('[data-action="select"]')!.dispatchEvent(new MouseEvent("click"));
 
         expect(mockSelectCallback.mock.calls.length).toBe(1);
@@ -134,7 +144,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must trigger event about file mode", () => {
-        new Dosiero(configDosiero);
+        new Dosiero(configDosiero).open();
 
         const buttonList = iframeDocument.querySelector('button[data-action="list"]') as HTMLButtonElement,
             buttonTiles = iframeDocument.querySelector('button[data-action="tiles"]') as HTMLButtonElement;
@@ -149,7 +159,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must trigger event about filter files", () => {
-        new Dosiero(configDosiero);
+        new Dosiero(configDosiero).open();
 
         const inputFilter = iframeDocument.querySelector('[type="search"]') as HTMLInputElement,
             spyFilter = jest.fn();
@@ -165,7 +175,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must open dialog new folder", () => {
-        const dosiero = new Dosiero(configDosiero),
+        const dosiero = new Dosiero(configDosiero).open(),
             button = iframeDocument.querySelector('button[data-action="mkdir"]') as HTMLButtonElement;
 
         expect(dosiero.document.querySelector(".dsr-dialog")).toBeFalsy();
@@ -174,7 +184,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must show dialog about server error", () => {
-        const dosiero = new Dosiero(configDosiero);
+        const dosiero = new Dosiero(configDosiero).open();
 
         dosiero.document.dispatchEvent(new CustomEvent(Events.SERVER_ERROR, {detail: "error message"}));
 
@@ -185,7 +195,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must show dialog about connection error", () => {
-        const dosiero = new Dosiero(configDosiero);
+        const dosiero = new Dosiero(configDosiero).open();
 
         dosiero.document.dispatchEvent(new CustomEvent(Events.CONNECTION_ERROR, {detail: "connection message"}));
 
@@ -196,7 +206,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must show confirm dialog on delete ", () => {
-        const dosiero = new Dosiero(configDosiero),
+        const dosiero = new Dosiero(configDosiero).open(),
             button = iframeDocument.querySelector('button[data-action="delete"]') as HTMLButtonElement;
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
@@ -215,6 +225,7 @@ describe("DosieroIframe", () => {
             upload: jest.fn(() => Promise.resolve()),
             uploadAbort: jest.fn(() => Promise.resolve()),
             loadFiles: jest.fn(() => Promise.resolve()),
+            abortAll: jest.fn(),
         };
 
         dosiero._setConnector(mockConnector);
@@ -223,7 +234,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must show rename dialog", () => {
-        const dosiero = new Dosiero(configDosiero),
+        const dosiero = new Dosiero(configDosiero).open(),
             button = iframeDocument.querySelector('button[data-action="rename"]') as HTMLButtonElement;
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
@@ -235,7 +246,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must show copy dialog", () => {
-        const dosiero = new Dosiero(configDosiero),
+        const dosiero = new Dosiero(configDosiero).open(),
             button = iframeDocument.querySelector('button[data-action="copy"]') as HTMLButtonElement;
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
@@ -247,7 +258,7 @@ describe("DosieroIframe", () => {
     });
 
     it("must show move dialog", () => {
-        const dosiero = new Dosiero(configDosiero),
+        const dosiero = new Dosiero(configDosiero).open(),
             button = iframeDocument.querySelector('button[data-action="move"]') as HTMLButtonElement;
         dosiero.selectedFiles = [new FileData("dummy.txt", "https://dummy.txt", FileData.TYPE_FILE)];
 
@@ -259,7 +270,7 @@ describe("DosieroIframe", () => {
     });
 
     it("upload button click must trigger event on input file", () => {
-        new Dosiero(configDosiero);
+        new Dosiero(configDosiero).open();
         const inputFile = iframeDocument.querySelector('input[type="file"]') as HTMLInputElement,
             button = iframeDocument.querySelector('button[data-action="upload"]') as HTMLButtonElement,
             spyInput = jest.fn();
@@ -270,7 +281,7 @@ describe("DosieroIframe", () => {
     });
 
     it("upload button click must trigger event on input file", () => {
-        new Dosiero(configDosiero);
+        new Dosiero(configDosiero).open();
         const inputFile = iframeDocument.querySelector('input[type="file"]') as HTMLInputElement,
             button = iframeDocument.querySelector('button[data-action="upload"]') as HTMLButtonElement,
             spyInput = jest.fn();
@@ -281,7 +292,7 @@ describe("DosieroIframe", () => {
     });
 
     test("requests triggered by events", () => {
-        const dosiero = new Dosiero(configDosiero);
+        const dosiero = new Dosiero(configDosiero).open();
         const buttonReload = iframeDocument.querySelector('button[data-action="reload"]') as HTMLButtonElement;
         const spyLoadFiles = jest.fn(() => Promise.resolve());
         const spyMkdir = jest.fn(() => Promise.resolve());
@@ -298,6 +309,7 @@ describe("DosieroIframe", () => {
             move: spyMove,
             upload: spyUploadStart,
             uploadAbort: spyUploadAbort,
+            abortAll: jest.fn(),
         };
 
         dosiero._setConnector(mockConnector);
@@ -325,10 +337,12 @@ describe("DosieroIframe", () => {
         expect(spyMove).toHaveBeenCalledWith("", "", [], "storage2", "/some/path");
 
         const upload = new Upload(new File(["dummy"], "dummy.txt", {type: "text/plain"}));
-        dosiero.document.dispatchEvent(new CustomEvent(Events.UPLOAD_START, {detail: upload}));
+        dosiero.document.dispatchEvent(new CustomEvent(Events.UPLOAD_START, {detail: {upload: upload}}));
         expect(spyUploadStart).toHaveBeenCalledWith("", "", upload);
-        dosiero.document.dispatchEvent(new CustomEvent(Events.UPLOAD_ABORT, {detail: upload}));
-        expect(spyUploadAbort).toHaveBeenCalledWith(upload);
+        dosiero.document.dispatchEvent(new CustomEvent(Events.UPLOAD_ABORT, {detail: {upload: upload}}));
+        /* the id, not the object: uploadAbort looks the request up in a map keyed by it, so passing
+           the Upload matched nothing and the transfer ran on after the dialog said it was cancelled */
+        expect(spyUploadAbort).toHaveBeenCalledWith(upload.uploadId);
         dosiero.document.dispatchEvent(new CustomEvent(Events.UPLOAD_RESOLVED));
         expect(spyLoadFiles).toHaveBeenCalledWith("", "", true);
         buttonReload.dispatchEvent(new MouseEvent("click"));
@@ -336,7 +350,7 @@ describe("DosieroIframe", () => {
     });
 
     test("handle select files", () => {
-        const dosiero = new Dosiero(configDosiero);
+        const dosiero = new Dosiero(configDosiero).open();
         const buttonDelete = iframeDocument.querySelector('button[data-action="delete"]') as HTMLButtonElement;
         const buttonRename = iframeDocument.querySelector('button[data-action="rename"]') as HTMLButtonElement;
         const buttonCopy = iframeDocument.querySelector('button[data-action="copy"]') as HTMLButtonElement;
@@ -377,7 +391,7 @@ describe("DosieroIframe", () => {
     });
 
     test("handle select files in read only storage", () => {
-        const dosiero = new Dosiero(configDosiero);
+        const dosiero = new Dosiero(configDosiero).open();
         const buttonDelete = iframeDocument.querySelector('button[data-action="delete"]') as HTMLButtonElement;
         const buttonRename = iframeDocument.querySelector('button[data-action="rename"]') as HTMLButtonElement;
         const buttonCopy = iframeDocument.querySelector('button[data-action="copy"]') as HTMLButtonElement;
@@ -386,6 +400,7 @@ describe("DosieroIframe", () => {
 
         const mockConnector = {
             loadFiles: jest.fn(() => Promise.resolve()),
+            abortAll: jest.fn(),
         };
         dosiero._setConnector(mockConnector);
         dosiero.document.dispatchEvent(
@@ -403,14 +418,16 @@ describe("DosieroIframe", () => {
         expect(buttonSelect.disabled).toBeFalsy();
     });
 
+    /* the casts are the point: TypeScript now rejects an unknown key outright, but a consumer in
+       plain JavaScript can still pass one, and it must be ignored rather than added */
     test("custom translations", () => {
         configDosiero.translations = {
             labelName: "Název:",
             invalidTranslation: "Custom",
-        };
-        const dosiero = new Dosiero(configDosiero);
+        } as TranslationInterface;
+        const dosiero = new Dosiero(configDosiero).open();
 
         expect(dosiero.translate("labelName")).toEqual("Název:");
-        expect(dosiero.translate("invalidTranslation")).toEqual("invalidTranslation");
+        expect(dosiero.translate("invalidTranslation" as TranslationKey)).toEqual("invalidTranslation");
     });
 });

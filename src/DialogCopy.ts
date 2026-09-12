@@ -22,12 +22,12 @@ export default class DialogCopy extends Dialog {
 
         this.header.innerText = this.app.translate(this.move ? "headerMove" : "headerCopy");
 
-        const button = document.createElement("button"),
-            ulTargets = document.createElement("ul");
+        const button = this.app.document.createElement("button"),
+            ulTargets = this.app.document.createElement("ul");
 
         const availableTargets = this.getAvailableTargets(this.app.getStorages());
         for (const availableTarget of availableTargets) {
-            const liTarget = document.createElement("li");
+            const liTarget = this.app.document.createElement("li");
             liTarget.innerText = availableTarget.storage + ":" + availableTarget.path;
             liTarget.dataset.storage = availableTarget.storage;
             liTarget.dataset.path = availableTarget.path;
@@ -65,14 +65,14 @@ export default class DialogCopy extends Dialog {
         this.panelFooter.insertBefore(button, this.buttonClose);
     }
 
+    /* only the storage being browsed: the server refuses a transfer between two of them
+       (K10 in docs/01-nalezy.md), so offering the others would let the user pick a target that
+       can only fail - and the failure would arrive as an error dialog after the fact */
     private getAvailableTargets(storages: Array<Storage>): Array<CopyTarget> {
-        let result: Array<CopyTarget> = [];
-        for (const storage of storages) {
-            if (!storage.read_only) {
-                result = result.concat(this.getTargetFolders(storage.name, storage.folders));
-            }
-        }
-        return result;
+        const current = storages.find(
+            (storage: Storage) => storage.name === this.app.currentStorage() && !storage.read_only,
+        );
+        return current === undefined ? [] : this.getTargetFolders(current.name, current.folders);
     }
 
     private getTargetFolders(storage: string, folders: Array<StorageFolder>): Array<CopyTarget> {

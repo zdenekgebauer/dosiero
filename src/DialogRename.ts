@@ -9,9 +9,9 @@ export default class DialogRename extends Dialog {
         this.dialog.classList.add(CssSelectors.DIALOG_RENAME);
 
         const file = this.app.selectedFiles[0],
-            label: HTMLLabelElement = document.createElement("label"),
-            input: HTMLInputElement = document.createElement("input"),
-            button = document.createElement("button");
+            label: HTMLLabelElement = this.app.document.createElement("label"),
+            input: HTMLInputElement = this.app.document.createElement("input"),
+            button = this.app.document.createElement("button");
         this.header.innerText = this.app.translate("headerRename");
         label.innerText = this.app.translate("labelName");
         input.type = "text";

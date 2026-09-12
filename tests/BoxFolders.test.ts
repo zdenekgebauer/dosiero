@@ -145,4 +145,59 @@ describe("BoxFolders", () => {
         expect(liFolder.classList.contains(CssSelectors.COLLAPSED)).toBeTruthy();
         expect(liSubFolder.classList.contains(CssSelectors.COLLAPSED)).toBeTruthy();
     });
+
+    /* a storage name is not held to the rules a new folder is validated against - it comes from the
+       server configuration and may carry anything. Built into a selector by concatenation, a quote
+       in it makes querySelector throw and the tree never refreshes. */
+    describe("names that would break a selector", () => {
+        it.each(['Team "A"', "it's mine", "a[0]", "back\\slash", "semi;colon"])(
+            "renders and selects a storage named %s",
+            (name: string) => {
+                const div = document.createElement("div") as HTMLElement;
+                new BoxFolders(dosieroMock, div);
+
+                const folder = new StorageFolder("folder", "/folder"),
+                    storage = new Storage(name, false, [folder]);
+
+                expect(() => {
+                    dosieroMock.document.dispatchEvent(
+                        new CustomEvent(Events.STORAGES_ALL_LOADED, {detail: [storage]}),
+                    );
+                }).not.toThrow();
+
+                const ulStorage = div.querySelector("ul") as HTMLElement;
+                expect(ulStorage.dataset.storage).toBe(name);
+
+                expect(() => {
+                    dosieroMock.document.dispatchEvent(
+                        new CustomEvent(Events.FOLDER_SELECT, {detail: {storage: name, path: "/folder"}}),
+                    );
+                }).not.toThrow();
+
+                const selected = div.querySelector("." + CssSelectors.ACTIVE) as HTMLElement;
+                expect(selected).not.toBeNull();
+                expect(selected.dataset.path).toBe("/folder");
+            },
+        );
+
+        /* the tree is replaced in place on every storage update, and finding the node to replace goes
+           through the same lookup */
+        it("refreshes the tree of a storage whose name would break a selector", () => {
+            const div = document.createElement("div") as HTMLElement;
+            new BoxFolders(dosieroMock, div);
+            const name = 'Team "A"';
+
+            dosieroMock.document.dispatchEvent(
+                new CustomEvent(Events.STORAGES_ALL_LOADED, {detail: [new Storage(name, false, [])]}),
+            );
+            dosieroMock.document.dispatchEvent(
+                new CustomEvent(Events.STORAGE_SINGLE_LOADED, {
+                    detail: new Storage(name, false, [new StorageFolder("added", "/added")]),
+                }),
+            );
+
+            expect(div.querySelectorAll("ul[data-storage]").length).toBe(1);
+            expect(div.textContent).toContain("added");
+        });
+    });
 });

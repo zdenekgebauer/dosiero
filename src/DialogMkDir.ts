@@ -8,9 +8,9 @@ export default class DialogMkDir extends Dialog {
         super(app);
         this.dialog.classList.add(CssSelectors.DIALOG_MKDIR);
 
-        const input: HTMLInputElement = document.createElement("input"),
-            label: HTMLLabelElement = document.createElement("label"),
-            button = document.createElement("button");
+        const input: HTMLInputElement = this.app.document.createElement("input"),
+            label: HTMLLabelElement = this.app.document.createElement("label"),
+            button = this.app.document.createElement("button");
 
         this.header.innerText = this.app.translate("headerNewFolder");
         label.innerText = this.app.translate("labelName");

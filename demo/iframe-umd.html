@@ -15,9 +15,8 @@
                     //minimal setup
                     mode: Dosiero.MODE_IFRAME,
                     iframe: document.getElementById("iframe1"),
-                    assetsUrl: "../dist/",
-                    endpoint: "http://localhost:10001/demo/endpoint",
-                });
+                    endpoint: location.origin + "/demo/endpoint",
+                }).open();
             });
         </script>
     </body>

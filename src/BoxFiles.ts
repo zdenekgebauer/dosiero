@@ -11,10 +11,12 @@ export default class BoxFiles {
     private files: Array<FileData> = [];
     private lastSelectedIndex: number = -1;
     private filterFileName: string = "";
-    /* config values for `filesAs`, deliberately not the class names - those are
-       CssSelectors.FILES_LIST / FILES_TILES and may be renamed independently */
+    /* values of the `filesAs` option, not class names - those live in CssSelectors and rename freely */
     static readonly MODE_FILES_TILES = "tiles";
     static readonly MODE_FILES_LIST = "list";
+
+    /* one list for both directions, so an added event cannot be forgotten in destroy() */
+    private static readonly EVENTS = [Events.FILES_LOADED, Events.SET_DISPLAY_FILES, Events.SET_FILTER_FILES];
 
     constructor(app: Dosiero, box: HTMLElement, displayMode: string) {
         this.app = app;
@@ -34,9 +36,12 @@ export default class BoxFiles {
             event.preventDefault();
         });
 
-        this.app.document.addEventListener(Events.FILES_LOADED, this);
-        this.app.document.addEventListener(Events.SET_DISPLAY_FILES, this);
-        this.app.document.addEventListener(Events.SET_FILTER_FILES, this);
+        BoxFiles.EVENTS.forEach((event) => this.app.document.addEventListener(event, this));
+    }
+
+    /** Releases the listeners this box put on the manager's document. See Dosiero.destroy(). */
+    public destroy() {
+        BoxFiles.EVENTS.forEach((event) => this.app.document.removeEventListener(event, this));
     }
 
     public handleEvent(event: CustomEvent) {
@@ -53,6 +58,11 @@ export default class BoxFiles {
                 this.refreshFiles();
                 break;
         }
+    }
+
+    /* paths carry no trailing slash, so the separator belongs between them - and nowhere at the root */
+    private static joinPath(path: string, name: string): string {
+        return path === "" ? name : path + "/" + name;
     }
 
     private refreshFiles(): void {
@@ -131,7 +141,7 @@ export default class BoxFiles {
                             new CustomEvent(Events.FOLDER_SELECT, {
                                 detail: {
                                     storage: this.app.currentStorage(),
-                                    path: this.app.currentPath() + selectedItem[0].name,
+                                    path: BoxFiles.joinPath(this.app.currentPath(), selectedItem[0].name),
                                 },
                             }),
                         );

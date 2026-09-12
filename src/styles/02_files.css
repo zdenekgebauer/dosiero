@@ -90,7 +90,9 @@
     text-overflow: ellipsis;
 }
 
-.dsr-files-list .dsr-file:nth-child(even) {
+/* the stripe steps aside rather than the selection outweighing it, which would put the selection
+   out of reach of an equally specific override. Chained :not(), a list needs Firefox 84 */
+.dsr-files-list .dsr-file:nth-child(even):not(:hover):not(.dsr-selected) {
     background: var(--dsr-files-stripe-background);
 }
 

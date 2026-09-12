@@ -1,29 +1,9 @@
-/* Token sets for every supported system, in one stylesheet.
- *
- * Two tiers on purpose. The per-system sets fill INTERNAL --dsr-sys-* tokens through selectors of
- * specificity 0,2,0 (:root[data-os="mac"]). The PUBLIC tokens are then assigned in a single rule
- * on bare :root, i.e. 0,1,0 - so a developer's own `:root { --dsr-background: red }` is a later rule
- * of equal specificity and wins without !important. Assigning public tokens inside the
- * per-system sets would raise them to 0,2,0 and make that impossible.
- *
- * --dsr-sys-* is internal: undocumented, excluded from the generated token list, free to change.
- *
- * On system colour keywords: they are resolved by the BROWSER from its own palette, not by the
- * operating system - that only holds under forced-colors. Measured against Windows 11 Explorer
- * (2026-08-31, see docs/07-vzhled-a-temata.md) they land as follows:
- *
- *   Field #3B3B3B vs #383838, FieldText, CanvasText, GrayText   - match, keep
- *   Canvas #121212 vs #191919                                    - close, but the surfaces are
- *                                                                  stated outright for fidelity
- *   Highlight #0078D4 vs #CCE8FF                                 - wrong by meaning: Explorer
- *                                                                  fills the row with a light
- *                                                                  TINT of the accent
- *   ButtonFace #6B6B6B, ButtonBorder #FFFFFF (dark)              - actively wrong, a grey slab
- *                                                                  and a white hairline
- *
- * So keywords stay where they were confirmed, values are stated where they were not. Where a
- * keyword is kept, the hex before it is the fallback for user agents that do not know it.
- */
+/* Two tiers: the per-system sets fill internal --dsr-sys-* tokens at specificity 0,2,0, and the
+ * public tokens are assigned once on bare :root, i.e. 0,1,0 - so a developer's own
+ * `:root { --dsr-background: red }` wins without !important. --dsr-sys-* is internal and free to
+ * change. System colour keywords are kept only where they were measured to match the real system;
+ * elsewhere the value is stated outright, with the hex before a kept keyword as its fallback.
+ * Measurements and the reasoning: docs/07-vzhled-a-temata.md. */
 
 :root {
     color-scheme: light dark;
@@ -300,6 +280,7 @@
     --dsr-background: var(--dsr-sys-background);
     --dsr-text-color: var(--dsr-sys-text-color);
     --dsr-text-color-selected: var(--dsr-sys-text-color-selected);
+    --dsr-text-color-disabled: var(--dsr-sys-icon-color-disabled);
     --dsr-icon-color: var(--dsr-sys-text-color);
     --dsr-icon-color-disabled: var(--dsr-sys-icon-color-disabled);
     --dsr-icon-color-folder: var(--dsr-sys-icon-color-folder);

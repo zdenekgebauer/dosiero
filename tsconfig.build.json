@@ -1,0 +1,16 @@
+{
+  /* Declarations only. Vite bundles the JavaScript but does not emit .d.ts, and a plugin for it
+     would be another dependency for something tsc already does. */
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "declarationMap": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    /* jest types belong to the test run, not to what consumers see */
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

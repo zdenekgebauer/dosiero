@@ -18,11 +18,35 @@ export default defineConfig(({mode}) => {
             terserOptions: {format: {comments: false}},
             sourcemap: true,
             emptyOutDir: false,
+            rollupOptions: {
+                onwarn(warning, defaultHandler) {
+                    /* Expected and handled: the cjs and umd outputs get `import.meta` replaced
+                       with `{}`, so Dosiero.assetsBase() falls through to document.currentScript.
+                       Silencing it keeps a real warning from being lost among four copies. */
+                    if (warning.code === "EMPTY_IMPORT_META") {
+                        return;
+                    }
+                    defaultHandler(warning);
+                },
+            },
             lib: {
-                entry: "src/Dosiero.ts",
+                /* src/index.ts is the public surface; everything else in src/ is internal */
+                entry: "src/index.ts",
                 name: "dosiero",
                 formats: ["es", "cjs", "umd"],
-                fileName: (format) => `dosiero.${format === "es" ? "esm" : format}${minify ? ".min" : ""}.js`,
+                /* explicit .mjs/.cjs rather than .js: without them Node decides the module kind
+                   from package.json `type`, and this package cannot set it - jest.config.js and
+                   postcss.config.js are CommonJS and `type: module` would break both */
+                fileName: (format) => {
+                    const suffix = minify ? ".min" : "";
+                    if (format === "es") {
+                        return `dosiero${suffix}.mjs`;
+                    }
+                    if (format === "cjs") {
+                        return `dosiero${suffix}.cjs`;
+                    }
+                    return `dosiero.umd${suffix}.js`;
+                },
             },
         },
         server: {

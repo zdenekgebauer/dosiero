@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>bare esm consumer</title>
+        <script type="importmap">
+            {
+                "imports": {
+                    "@zdenekgebauer/dosiero": "/node_modules/@zdenekgebauer/dosiero/dist/dosiero.min.mjs"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <iframe id="fm" style="width: 800px; height: 400px"></iframe>
+        <script type="module">
+            import {Dosiero} from "@zdenekgebauer/dosiero";
+
+            // no assetsUrl: unbundled, the theme is found next to the module itself
+            new Dosiero({
+                mode: Dosiero.MODE_IFRAME,
+                iframe: document.getElementById("fm"),
+                endpoint: window.location.origin + "/endpoint",
+            }).open();
+        </script>
+    </body>
+</html>

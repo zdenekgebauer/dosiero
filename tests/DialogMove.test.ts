@@ -10,10 +10,17 @@ describe("DialogMove", () => {
         translate(token: string): string {
             return token;
         },
+        currentStorage(): string {
+            return "local";
+        },
         getStorages(): Array<Storage> {
             return [new Storage("local", false, [new StorageFolder("folder", "folder", [])])];
         },
     };
+
+    beforeEach(() => {
+        document.body.innerHTML = "";
+    });
 
     test("create instance", () => {
         new DialogCopy(dosieroMock, true);

@@ -72,6 +72,8 @@
     flex-shrink: 1;
     min-width: 1.8em;
     height: 100%;
+    /* a label that still does not fit is clipped, never painted over the neighbouring button */
+    overflow: hidden;
     border: 0;
     padding: 0;
     margin-right: var(--dsr-space-small);
@@ -88,7 +90,11 @@
 .dsr-header button span {
     display: block;
     height: 2em;
-    font-size: 87%;
+    /* the largest size at which no shipped translation breaks mid-word at a normal embed width */
+    font-size: 75%;
+    /* "anywhere" and not "break-word", because only it also shrinks the min-content width, which
+       a flex item needs before it can narrow at all */
+    overflow-wrap: anywhere;
 }
 
 .dsr-header button span.dsr-icon {

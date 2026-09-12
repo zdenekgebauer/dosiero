@@ -1,14 +1,6 @@
-/**
- * Every class name the manager assigns, in one place.
- *
- * These names are public API from 1.0.0 on: integrators write CSS against them, so renaming one
- * is a breaking change. Keep them here rather than as literals in components - the list is also
- * what the documented class reference is generated from.
- *
- * Conventions (docs/07-vzhled-a-temata.md): `dsr-` prefix, kebab-case, nesting expressed with a
- * single hyphen rather than BEM `__`, a variant named after its component (`dsr-dialog-mkdir`),
- * and state as a separate prefixed class (`dsr-selected`).
- */
+/* Every class name the manager assigns. Public API from 1.0.0 on, so renaming one is a breaking
+   change, and this list is what the documented class reference is generated from. Conventions in
+   docs/07-vzhled-a-temata.md. */
 export const CssSelectors = {
     /* regions */
     HEADER: "dsr-header",
@@ -58,7 +50,9 @@ export const CssSelectors = {
     DIALOG_UPLOAD: "dsr-dialog-upload",
 
     /* upload table */
+    UPLOAD_LIMITS: "dsr-upload-limits",
     UPLOAD_NAME: "dsr-upload-name",
+    UPLOAD_REJECTED: "dsr-upload-rejected",
     UPLOAD_PROGRESS: "dsr-upload-progress",
     UPLOAD_PROGRESS_BAR: "dsr-upload-progress-bar",
     UPLOAD_PROGRESS_VALUE: "dsr-upload-progress-value",

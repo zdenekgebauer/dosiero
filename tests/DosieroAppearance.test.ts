@@ -49,7 +49,7 @@ describe("DosieroAppearance", () => {
             ["", "linux"],
         ])("detects %s as %s", (platform, expected) => {
             setPlatform(platform);
-            new Dosiero(config());
+            new Dosiero(config()).open();
             expect(managerDocument().documentElement.getAttribute("data-os")).toBe(expected);
         });
 
@@ -60,7 +60,7 @@ describe("DosieroAppearance", () => {
                 configurable: true,
             });
 
-            new Dosiero(config());
+            new Dosiero(config()).open();
 
             expect(managerDocument().documentElement.getAttribute("data-os")).toBe("win");
             Object.defineProperty(window.navigator, "userAgentData", {value: undefined, configurable: true});
@@ -68,12 +68,12 @@ describe("DosieroAppearance", () => {
 
         it("lets the option override detection", () => {
             setPlatform("MacIntel");
-            new Dosiero(config({os: "win"}));
+            new Dosiero(config({os: "win"})).open();
             expect(managerDocument().documentElement.getAttribute("data-os")).toBe("win");
         });
 
         it("rejects an unknown value", () => {
-            expect(() => new Dosiero(config({os: "android" as ConfigInterface["os"]}))).toThrow(
+            expect(() => new Dosiero(config({os: "android" as ConfigInterface["os"]})).open()).toThrow(
                 new Error('invalid os (expect "auto", "win", "mac" or "linux")'),
             );
         });
@@ -81,22 +81,22 @@ describe("DosieroAppearance", () => {
 
     describe("colour scheme", () => {
         it.each([["light"], ["dark"]])("writes data-color-scheme for %s", (scheme) => {
-            new Dosiero(config({colorScheme: scheme as "light" | "dark"}));
+            new Dosiero(config({colorScheme: scheme as "light" | "dark"})).open();
             expect(managerDocument().documentElement.getAttribute("data-color-scheme")).toBe(scheme);
         });
 
         it("writes nothing for auto, so the user agent decides", () => {
-            new Dosiero(config({colorScheme: "auto"}));
+            new Dosiero(config({colorScheme: "auto"})).open();
             expect(managerDocument().documentElement.hasAttribute("data-color-scheme")).toBe(false);
         });
 
         it("writes nothing when the option is absent", () => {
-            new Dosiero(config());
+            new Dosiero(config()).open();
             expect(managerDocument().documentElement.hasAttribute("data-color-scheme")).toBe(false);
         });
 
         it("rejects an unknown value", () => {
-            expect(() => new Dosiero(config({colorScheme: "sepia" as ConfigInterface["colorScheme"]}))).toThrow(
+            expect(() => new Dosiero(config({colorScheme: "sepia" as ConfigInterface["colorScheme"]})).open()).toThrow(
                 new Error('invalid colorScheme (expect "auto", "light" or "dark")'),
             );
         });
@@ -107,17 +107,17 @@ describe("DosieroAppearance", () => {
             Array.from(managerDocument().querySelectorAll("link")).map((link) => link.getAttribute("href") as string);
 
         it("inserts the shipped theme", () => {
-            new Dosiero(config());
+            new Dosiero(config()).open();
             expect(hrefs()).toEqual(["themes/default.min.css"]);
         });
 
         it("resolves the shipped theme against assetsUrl", () => {
-            new Dosiero(config({assetsUrl: "/vendor/dosiero/"}));
+            new Dosiero(config({assetsUrl: "/vendor/dosiero/"})).open();
             expect(hrefs()).toEqual(["/vendor/dosiero/themes/default.min.css"]);
         });
 
         it("replaces the shipped theme with theme", () => {
-            new Dosiero(config({theme: "/my-theme.css"}));
+            new Dosiero(config({theme: "/my-theme.css"})).open();
             expect(hrefs()).toEqual(["/my-theme.css"]);
         });
 
@@ -128,12 +128,12 @@ describe("DosieroAppearance", () => {
             );
 
         it("keeps styles last even with theme, so it still wins", () => {
-            new Dosiero(config({theme: "/my-theme.css", styles: ":root{--background:red}"}));
+            new Dosiero(config({theme: "/my-theme.css", styles: ":root{--background:red}"})).open();
             expect(layers()).toEqual(["/my-theme.css", "STYLE"]);
         });
 
         it("appends styles given as a string", () => {
-            new Dosiero(config({styles: ":root{--background:red}"}));
+            new Dosiero(config({styles: ":root{--background:red}"})).open();
 
             const styles = managerDocument().querySelectorAll("style");
             expect(styles).toHaveLength(1);
@@ -141,14 +141,14 @@ describe("DosieroAppearance", () => {
         });
 
         it("appends an array of styles in order", () => {
-            new Dosiero(config({styles: ["/* first */", "/* second */"]}));
+            new Dosiero(config({styles: ["/* first */", "/* second */"]})).open();
 
             const styles = managerDocument().querySelectorAll("style");
             expect(Array.from(styles).map((style) => style.textContent)).toEqual(["/* first */", "/* second */"]);
         });
 
         it("puts stylesheets after the theme and styles after them", () => {
-            new Dosiero(config({stylesheets: ["/a.css", "/b.css"], styles: "/* last */"}));
+            new Dosiero(config({stylesheets: ["/a.css", "/b.css"], styles: "/* last */"})).open();
             expect(layers()).toEqual(["themes/default.min.css", "/a.css", "/b.css", "STYLE"]);
         });
     });
@@ -173,7 +173,7 @@ describe("DosieroAppearance", () => {
                         .dsr-file-modified { display: none; }
                     `,
                 }),
-            );
+            ).open();
 
             const head = managerDocument().querySelector("head") as HTMLHeadElement,
                 hrefs = Array.from(head.querySelectorAll("link")).map((link) => link.getAttribute("href"));
@@ -184,7 +184,7 @@ describe("DosieroAppearance", () => {
         });
 
         it("names classes and tokens that the manager really assigns", () => {
-            new Dosiero(config());
+            new Dosiero(config()).open();
 
             /* the two names the example targets - CssSelectors is the source the docs are
                generated from, so this catches a rename that only touched the components */
@@ -200,9 +200,9 @@ describe("DosieroAppearance", () => {
                 second = document.querySelector("#b") as HTMLIFrameElement;
 
             iframe = first;
-            new Dosiero(config({os: "mac", colorScheme: "dark"}));
+            new Dosiero(config({os: "mac", colorScheme: "dark"})).open();
             iframe = second;
-            new Dosiero(config({os: "win"}));
+            new Dosiero(config({os: "win"})).open();
 
             expect((first.contentDocument as Document).documentElement.getAttribute("data-os")).toBe("mac");
             expect((first.contentDocument as Document).documentElement.getAttribute("data-color-scheme")).toBe("dark");
@@ -213,9 +213,9 @@ describe("DosieroAppearance", () => {
         it("gives each instance its own styles array", () => {
             document.body.innerHTML = "<iframe id='a'></iframe><iframe id='b'></iframe>";
             iframe = document.querySelector("#a") as HTMLIFrameElement;
-            new Dosiero(config({styles: ["/* only mine */"]}));
+            new Dosiero(config({styles: ["/* only mine */"]})).open();
             iframe = document.querySelector("#b") as HTMLIFrameElement;
-            new Dosiero(config());
+            new Dosiero(config()).open();
 
             expect(
                 (document.querySelector("#b") as HTMLIFrameElement).contentDocument!.querySelectorAll("style"),

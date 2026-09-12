@@ -10,7 +10,7 @@
         <p>
             Selected file: <span id="selectedFile"></span>
             <script type="module">
-                import {Dosiero} from "../dist/dosiero.esm.js";
+                import {Dosiero} from "../dist/dosiero.mjs";
 
                 document.addEventListener("DOMContentLoaded", () => {
                     function formatFiles(files) {
@@ -28,7 +28,7 @@
                         } else {
                             dosiero = new Dosiero({
                                 mode: "window",
-                                endpoint: "http://localhost:10001/demo/endpoint",
+                                endpoint: location.origin + "/demo/endpoint",
                                 assetsUrl: "http://localhost:10001/dist/",
                                 windowWidth: 800,
                                 windowHeight: 600,
@@ -38,7 +38,7 @@
                                 onClose: function () {
                                     dosiero = null;
                                 },
-                            });
+                            }).open();
                         }
                     };
 

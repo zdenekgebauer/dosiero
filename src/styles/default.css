@@ -1,14 +1,9 @@
-/* The default look: a file dialog that follows the host operating system.
- *
- * A theme is one built stylesheet composed from the numbered partials, and this manifest is the
- * template for any further one. A theme that drops the folder tree, or moves it to the right, or
- * leaves out the icons, is a sibling of this file that imports the partials it wants and adds or
- * redefines the rest - it is not a variant selected at runtime.
- *
- * The order matters and is the supplied half of the cascade: tokens, then structure. The
- * developer's own CSS is inserted after the whole file by Dosiero.appendCss, which is what lets
- * an override of equal specificity win without !important.
- */
+/*! Dosiero theme - MIT, (c) Zdenek Gebauer. https://dosiero.zdenekgebauer.cz/
+ * Embeds icons from Fluent UI System Icons - MIT, (c) 2020 Microsoft Corporation.
+ * https://github.com/microsoft/fluentui-system-icons - see THIRD-PARTY.md */
+/* A theme is one built stylesheet composed from the numbered partials, and this manifest is the
+ * template for any further one. The order is the supplied half of the cascade - tokens, then
+ * structure; the developer's own CSS is appended after it by Dosiero.appendCss. */
 
 @import "00_icons.css";
 @import "00_variables.css";

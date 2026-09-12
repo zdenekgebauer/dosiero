@@ -1,14 +1,35 @@
 import {Dosiero} from "../src/Dosiero";
 import DialogUpload from "../src/DialogUpload";
 import {Events} from "../src/Events";
+import Storage from "../src/Storage";
 
 describe("DialogUpload", () => {
+    let storageInfo: Storage | null = null;
+
     const dosieroMock = <Dosiero>{
         document: document,
         translate(token: string): string {
             return token;
         },
+        currentStorageInfo(): Storage | null {
+            return storageInfo;
+        },
     };
+
+    const fileListOf = (...files: File[]): FileList =>
+        <FileList>{
+            ...files,
+            length: files.length,
+            item: (index: number) => files[index],
+            [Symbol.iterator]: function* () {
+                yield* files;
+            },
+        };
+
+    beforeEach(() => {
+        storageInfo = null;
+        document.body.innerHTML = "";
+    });
 
     test("process upload", () => {
         const file = new File(["dummy"], "dummy.txt", {type: "text/plain"});
@@ -30,8 +51,8 @@ describe("DialogUpload", () => {
 
         new DialogUpload(dosieroMock, fileList);
         expect(spyUploadStart).toHaveBeenCalled();
-        const upload1 = spyUploadStart.mock.calls[0][0].detail;
-        const upload2 = spyUploadStart.mock.calls[1][0].detail;
+        const upload1 = spyUploadStart.mock.calls[0][0].detail.upload;
+        const upload2 = spyUploadStart.mock.calls[1][0].detail.upload;
 
         const buttonClose = dosieroMock.document.querySelector(
             '.dsr-dialog-footer button[type="reset"]',
@@ -98,7 +119,7 @@ describe("DialogUpload", () => {
 
         new DialogUpload(dosieroMock, fileList);
         expect(spyUploadStart).toHaveBeenCalled();
-        const upload1 = spyUploadStart.mock.calls[0][0].detail;
+        const upload1 = spyUploadStart.mock.calls[0][0].detail.upload;
         const buttonClose = document.querySelector('.dsr-dialog-footer button[type="reset"]') as HTMLButtonElement;
         const tdResult = document.querySelector('.dsr-dialog-body [data-col="result"]') as HTMLTableCellElement;
         const buttonAbort = tdResult.querySelector("button") as HTMLButtonElement;
@@ -131,7 +152,7 @@ describe("DialogUpload", () => {
 
         new DialogUpload(dosieroMock, fileList);
         expect(spyUploadStart).toHaveBeenCalled();
-        const upload1 = spyUploadStart.mock.calls[0][0].detail;
+        const upload1 = spyUploadStart.mock.calls[0][0].detail.upload;
         const buttonClose = document.querySelector('.dsr-dialog-footer button[type="reset"]') as HTMLButtonElement;
         const tdResult = document.querySelector('.dsr-dialog-body [data-col="result"]') as HTMLTableCellElement;
 
@@ -142,5 +163,76 @@ describe("DialogUpload", () => {
         expect(buttonClose.innerText).toEqual("buttonClose");
         expect(spyUploadResolved).toHaveBeenCalled();
         buttonClose.dispatchEvent(new MouseEvent("click"));
+    });
+
+    /**
+     * The server refuses the same file anyway, so a file that cannot pass is never sent - the point
+     * of shipping the limits to the client is saving that transfer.
+     */
+    describe("limits reported by the server", () => {
+        const started = (): jest.Mock => {
+            const spy = jest.fn();
+            dosieroMock.document.addEventListener(Events.UPLOAD_START, spy);
+            return spy;
+        };
+
+        it("does not upload a file over the size limit", () => {
+            storageInfo = new Storage("local", false, [], 4, []);
+            const spy = started();
+
+            new DialogUpload(dosieroMock, fileListOf(new File(["far too long"], "big.txt")));
+
+            expect(spy).not.toHaveBeenCalled();
+            expect(document.querySelector(".dsr-upload-rejected")).toBeTruthy();
+            expect((document.querySelector('[data-col="result"]') as HTMLElement).innerText).toBe("txtUploadTooBig");
+        });
+
+        it("does not upload a file whose extension is not allowed", () => {
+            storageInfo = new Storage("local", false, [], 0, ["jpg"]);
+            const spy = started();
+
+            new DialogUpload(dosieroMock, fileListOf(new File(["x"], "notes.txt")));
+
+            expect(spy).not.toHaveBeenCalled();
+            expect((document.querySelector('[data-col="result"]') as HTMLElement).innerText).toBe("txtUploadBadType");
+        });
+
+        it("uploads what the limits allow, and only that", () => {
+            storageInfo = new Storage("local", false, [], 1024, ["txt"]);
+            const spy = started();
+
+            new DialogUpload(dosieroMock, fileListOf(new File(["x"], "notes.txt"), new File(["x"], "photo.jpg")));
+
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(spy.mock.calls[0][0].detail.upload.file.name).toBe("notes.txt");
+        });
+
+        it("shows the limits, so they are not discovered by being refused", () => {
+            storageInfo = new Storage("local", false, [], 1024, ["jpg", "png"]);
+
+            new DialogUpload(dosieroMock, fileListOf(new File(["x"], "photo.jpg")));
+
+            const note = document.querySelector(".dsr-upload-limits") as HTMLElement;
+            expect(note.innerText).toContain("jpg, png");
+            expect(note.innerText).toContain("1.00 kB");
+        });
+
+        it("says nothing when the server states no limits", () => {
+            storageInfo = new Storage("local", false, [], 0, []);
+
+            new DialogUpload(dosieroMock, fileListOf(new File(["x"], "photo.jpg")));
+
+            expect(document.querySelector(".dsr-upload-limits")).toBeNull();
+        });
+
+        /* an older connector sends neither field, and that must not mean "nothing is allowed" */
+        it("uploads normally when the storage is not known yet", () => {
+            storageInfo = null;
+            const spy = started();
+
+            new DialogUpload(dosieroMock, fileListOf(new File(["x"], "anything.xyz")));
+
+            expect(spy).toHaveBeenCalledTimes(1);
+        });
     });
 });

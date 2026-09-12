@@ -8,22 +8,17 @@
         <h1>Dosiero in iframe (ES module)</h1>
         <iframe id="iframe1" style="width: 100%; max-width: 900px; height: 300px"></iframe>
         <script type="module">
-            import {Dosiero} from "../dist/dosiero.esm.js";
+            import {Dosiero} from "../dist/dosiero.mjs";
 
             document.addEventListener("DOMContentLoaded", () => {
                 new Dosiero({
                     // required options
                     mode: Dosiero.MODE_IFRAME,
-                    endpoint: "http://localhost:10001/demo/endpoint",
+                    endpoint: location.origin + "/demo/endpoint",
                     iframe: document.getElementById("iframe1"),
-                    // optional
-                    assetsUrl: "../dist/",
+                    // optional - no assetsUrl: the location is derived from this module
                     filesAs: "list",
-                    // translations: {
-                    //      // "buttonUpload": "QQUpload file(s)",
-                    //      // "buttonClose": "eeee",
-                    // },
-                });
+                }).open();
             });
         </script>
     </body>

@@ -1,6 +1,7 @@
 # files not needed in the published archive
 tests export-ignore
 tests-visual export-ignore
+tests-consumer export-ignore
 scripts export-ignore
 docs export-ignore
 demo export-ignore

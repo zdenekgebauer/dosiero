@@ -2,6 +2,155 @@
 
 File manager for web applications. You can use it as stand-alone manager or as plugin for TinyMCE and CKEditor. Full integration requires server part. [Usage and documentation](https://dosiero.zdenekgebauer.cz/)
 
+## Installation
+
+```
+npm install @zdenekgebauer/dosiero
+```
+
+**This half is the browser half.** It renders the manager and enforces nothing: every limit it shows
+is there to save a pointless upload, and the server checks all of it again. The `endpoint` above has
+to be answered by a connector, and the reference one is PHP:
+
+```
+composer require zdenekgebauer/dosiero
+```
+
+Client and connector are released together and share one protocol version, so keep them on matching
+majors. The connector's README covers the entry point, access control and how to secure the data
+directory: [zdenekgebauer/dosiero-php](https://github.com/zdenekgebauer/dosiero-php).
+
+The package exports `Dosiero`, `FileData` and the `ConfigInterface` / `TranslationInterface` types
+from a single entry point; `dist/` is an implementation detail and cannot be imported directly.
+
+```js
+import {Dosiero} from "@zdenekgebauer/dosiero";
+
+const manager = new Dosiero({
+    mode: "iframe",
+    iframe: document.getElementById("fm"),
+    endpoint: "/dosiero/",
+});
+
+manager.open();
+```
+
+**Constructing does not open anything.** The constructor validates the configuration and returns;
+`open()` builds the manager's document, renders the UI and asks the server for the storages. It
+returns the instance, so `new Dosiero({…}).open()` is the usual one-liner. Calling it twice does
+nothing the second time, and `destroy()` tears everything down so the same instance can be opened
+again.
+
+**In `mode: "iframe"` the manager draws no Close button** — it has no window to close, and pressing
+one would leave an empty rectangle on your page. The page that embeds it decides how the user backs
+out, and calls `close()` to do it: that empties the iframe, releases the listeners and invokes your
+`onClose` callback. In `mode: "window"` the button is there, because closing its own popup is
+something the manager can do.
+
+The split matters in `mode: "window"`: `open()` calls `window.open()`, which a browser only allows
+as a reaction to a user gesture. `await import(…)` inside the click handler no longer counts as
+one, so load the module up front and keep the handler synchronous:
+
+```js
+const loading = import("@zdenekgebauer/dosiero"); // starts immediately, blocks nothing
+let manager = null;
+
+loading.then(({Dosiero}) => {
+    manager = new Dosiero({mode: "window", endpoint: "/dosiero/"});
+});
+
+button.addEventListener("click", () => manager?.open()); // no await here
+```
+
+The shipped theme is `@zdenekgebauer/dosiero/themes/default.min.css`. When the library is bundled,
+its own location is no longer next to `dist/`; see [Where the stylesheet lives](#where-the-stylesheet-lives).
+
+### From a CDN, without a build step
+
+A bare package URL resolves to the UMD build, which defines a single global `dosiero`. The
+stylesheet is then fetched from the same CDN, next to the script, so no path is named twice:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@zdenekgebauer/dosiero"></script>
+<script src="https://unpkg.com/@zdenekgebauer/dosiero"></script>
+<script type="module" src="https://cdn.skypack.dev/@zdenekgebauer/dosiero"></script>
+```
+
+```js
+new dosiero.Dosiero({mode: "iframe", iframe: document.getElementById("fm"), endpoint: "/dosiero/"}).open();
+```
+
+**Pin the version in production.** Each of those URLs follows the newest release, so a major
+version would arrive unannounced — write `@zdenekgebauer/dosiero@1.0.0` instead.
+
+## Languages
+
+English is built in. The package also ships `cs`, `de`, `eo`, `pl` and `sk` as JSON files under
+`langs/`, and anything a language leaves out falls back to English — so a partial file is fine.
+
+With a bundler, import the one you need. No request, and a typo is a compile error:
+
+```js
+import cs from "@zdenekgebauer/dosiero/langs/cs.json";
+
+new Dosiero({translations: cs /* … */}).open();
+```
+
+Without a build step, fetch it through the helper, which knows where the package's own files live:
+
+```js
+const cs = await Dosiero.loadLanguage("cs"); // or a url of your own: "/i18n/mine.json"
+
+new Dosiero({translations: cs /* … */}).open();
+```
+
+**Await it before constructing.** The configuration is read when the instance is built and `open()`
+has to stay synchronous, so there is no point in the manager's lifecycle where it could wait for a
+language. Each url is fetched once, however many instances ask for it.
+
+`translations` is a plain object, so overriding a few labels is a spread — the same layering as
+`theme` → `stylesheets` → `styles` for appearance:
+
+```js
+new Dosiero({translations: {...cs, buttonUpload: "Nahrát soubory"}}).open();
+```
+
+Switching language at runtime means `destroy()` and a new instance, because the options are read
+when the manager opens.
+
+## Talking to the connector
+
+Every request carries the header `X-Dosiero-Protocol`, and a connector from 1.0 on refuses
+one without it. That is what stops a page on another site from reaching your endpoint: a
+browser will not put a custom header on a plain form submission, and a script that tries has
+to ask the server's permission first. The value is the protocol version, not a secret — the
+protection comes from the browser's rules, not from anything being hard to guess.
+
+Nothing has to be configured for this. It matters only if the endpoint lives on **another
+origin** than the page, in which case the connector has to name that origin, and the client
+has to be told to send credentials with the request:
+
+```js
+new Dosiero({
+    endpoint: "https://files.example.org/dosiero/",
+    withCredentials: true, // send cookies and basic auth to the other origin
+    // …
+}).open();
+```
+
+Leave `withCredentials` off for a same-origin endpoint, which is the recommended setup.
+Note that a cookie belongs to the origin that set it, so session authentication does not
+survive the move to another domain whatever this option says.
+
+## Upload limits
+
+The server states, per storage, how large an uploaded file may be and which extensions it accepts.
+The manager shows both in the upload dialog and refuses a file that cannot pass **before** sending
+it, so the transfer is not wasted. Nothing has to be configured on this side; a connector that does
+not report the limits is treated as stating none.
+
+This is convenience, not a security boundary — the server checks every upload again regardless.
+
 ## Appearance
 
 Dosiero renders into a document of its own — the `contentDocument` of the iframe you hand it, or
@@ -21,7 +170,7 @@ new Dosiero({
 
     os: "auto", // 'auto' (default) | 'win' | 'mac' | 'linux'
     colorScheme: "auto", // 'auto' (default) | 'light' | 'dark'
-});
+}).open();
 ```
 
 `os` picks the token set. `auto` reads the host system and falls back to the neutral `linux` set
@@ -50,7 +199,7 @@ new Dosiero({
         }
         .dsr-file-modified { display: none; }
     `, // string or string[]
-});
+}).open();
 ```
 
 `stylesheets` is loaded first, `styles` last — a file is the broad override, an inline snippet the
@@ -69,13 +218,13 @@ The shipped theme is `dist/themes/default.min.css`, resolved relative to the hos
 `dist/` is elsewhere, say so:
 
 ```js
-new Dosiero({assetsUrl: "/vendor/dosiero/"});
+new Dosiero({assetsUrl: "/vendor/dosiero/"}).open();
 ```
 
 To replace the theme outright — a different layout, not just a different palette — use `theme`:
 
 ```js
-new Dosiero({theme: "/css/my-dosiero.css"});
+new Dosiero({theme: "/css/my-dosiero.css"}).open();
 ```
 
 `styles` and `stylesheets` still come after it.
@@ -91,7 +240,7 @@ are **not** part of the contract and may change in any release.
 <!-- prettier-ignore-start -->
 <!-- css-reference:start -->
 
-### Tokens (58)
+### Tokens (59)
 
 Light values. Dark ones follow `color-scheme` where the value is a system colour keyword,
 and are listed in `src/styles/00_variables.css` where it is not.
@@ -150,6 +299,7 @@ and are listed in `src/styles/00_variables.css` where it is not.
 | `--dsr-space` | `0.5em` | `0.5em` | `0.5em` |
 | `--dsr-space-small` | `0.3em` | `0.3em` | `0.3em` |
 | `--dsr-text-color` | `CanvasText` | `CanvasText` | `CanvasText` |
+| `--dsr-text-color-disabled` | `GrayText` | `GrayText` | `GrayText` |
 | `--dsr-text-color-selected` | `CanvasText` | `CanvasText` | `CanvasText` |
 | `--dsr-tree-background` | `#fff` | `linear-gradient(#e6e6e6, #cfcfcf)` | `Canvas` |
 | `--dsr-tree-background-hover` | `#ececec` | `inherit` | `#ececec` |
@@ -157,11 +307,11 @@ and are listed in `src/styles/00_variables.css` where it is not.
 | `--dsr-tree-border-right` | `var(--dsr-border)` | `0` | `var(--dsr-border)` |
 | `--dsr-tree-bullet-size` | `70% 70%` | `contain` | `contain` |
 
-Derived from a CSS system colour, so they follow the user agent and high-contrast mode: `--dsr-background`, `--dsr-dialog-input-background`, `--dsr-dialog-input-color`, `--dsr-dialog-text-color`, `--dsr-header-search-background`, `--dsr-header-search-text-color`, `--dsr-icon-color`, `--dsr-icon-color-disabled`, `--dsr-text-color`, `--dsr-text-color-selected`, `--dsr-tree-background`.
+Derived from a CSS system colour, so they follow the user agent and high-contrast mode: `--dsr-background`, `--dsr-dialog-input-background`, `--dsr-dialog-input-color`, `--dsr-dialog-text-color`, `--dsr-header-search-background`, `--dsr-header-search-text-color`, `--dsr-icon-color`, `--dsr-icon-color-disabled`, `--dsr-text-color`, `--dsr-text-color-disabled`, `--dsr-text-color-selected`, `--dsr-tree-background`.
 
-### Classes (45)
+### Classes (47)
 
-`dsr-active` · `dsr-collapsed` · `dsr-dialog` · `dsr-dialog-body` · `dsr-dialog-confirm` · `dsr-dialog-copy` · `dsr-dialog-footer` · `dsr-dialog-header` · `dsr-dialog-mkdir` · `dsr-dialog-overlay` · `dsr-dialog-rename` · `dsr-dialog-upload` · `dsr-file` · `dsr-file-image` · `dsr-file-modified` · `dsr-file-name` · `dsr-file-size` · `dsr-files` · `dsr-files-list` · `dsr-files-tiles` · `dsr-folders` · `dsr-footer` · `dsr-footer-buttons` · `dsr-footer-statusbar` · `dsr-has-children` · `dsr-header` · `dsr-header-buttons` · `dsr-header-search` · `dsr-icon` · `dsr-icon-file` · `dsr-icon-folder` · `dsr-selected` · `dsr-statusbar-date` · `dsr-statusbar-item` · `dsr-statusbar-name` · `dsr-statusbar-size` · `dsr-tree-item` · `dsr-tree-item-bullet` · `dsr-tree-item-name` · `dsr-upload-name` · `dsr-upload-progress` · `dsr-upload-progress-bar` · `dsr-upload-progress-value` · `dsr-upload-result` · `dsr-upload-size`
+`dsr-active` · `dsr-collapsed` · `dsr-dialog` · `dsr-dialog-body` · `dsr-dialog-confirm` · `dsr-dialog-copy` · `dsr-dialog-footer` · `dsr-dialog-header` · `dsr-dialog-mkdir` · `dsr-dialog-overlay` · `dsr-dialog-rename` · `dsr-dialog-upload` · `dsr-file` · `dsr-file-image` · `dsr-file-modified` · `dsr-file-name` · `dsr-file-size` · `dsr-files` · `dsr-files-list` · `dsr-files-tiles` · `dsr-folders` · `dsr-footer` · `dsr-footer-buttons` · `dsr-footer-statusbar` · `dsr-has-children` · `dsr-header` · `dsr-header-buttons` · `dsr-header-search` · `dsr-icon` · `dsr-icon-file` · `dsr-icon-folder` · `dsr-selected` · `dsr-statusbar-date` · `dsr-statusbar-item` · `dsr-statusbar-name` · `dsr-statusbar-size` · `dsr-tree-item` · `dsr-tree-item-bullet` · `dsr-tree-item-name` · `dsr-upload-limits` · `dsr-upload-name` · `dsr-upload-progress` · `dsr-upload-progress-bar` · `dsr-upload-progress-value` · `dsr-upload-rejected` · `dsr-upload-result` · `dsr-upload-size`
 <!-- css-reference:end -->
 <!-- prettier-ignore-end -->
 

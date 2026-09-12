@@ -6,9 +6,15 @@ export interface ApiFolder {
     folders?: ApiFolder[];
 }
 
+/**
+ * `max_file_size` and `allowed_extensions` are optional because a connector older than 1.0 does
+ * not send them; absent means "the server states no limit", not "nothing is allowed".
+ */
 export interface ApiStorage {
     name: string;
     read_only: boolean;
+    max_file_size?: number;
+    allowed_extensions?: string[];
     folders?: ApiFolder[];
 }
 

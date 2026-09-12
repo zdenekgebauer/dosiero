@@ -46,22 +46,23 @@ describe("ConnectorFiles", () => {
         expect(spyError).toHaveBeenCalled();
     });
 
-    it("should trigger event invalid request", () => {
+    it("should trigger event invalid request", async () => {
         const xhrMock = createXHRMock(JSON.stringify({msg: "invalid request"}), 400),
             dosieroMock = createDosieroMock(),
             spyError = jest.fn();
         dosieroMock.document.addEventListener(Events.CONNECTION_ERROR, spyError);
 
         const connector = new Connector(dosieroMock, "https://localhost/");
-        connector.loadFiles("local").catch(() => {});
+        const pending = connector.loadFiles("local").catch(() => {});
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect.assertions(2);
         expect(spyError).toHaveBeenCalled();
         expect(spyError.mock.calls[0][0].detail).toEqual("invalid request");
     });
 
-    it("should trigger event after load files", () => {
+    it("should trigger event after load files", async () => {
         const expectFiles = [
                 {
                     name: "file1.txt",
@@ -100,8 +101,9 @@ describe("ConnectorFiles", () => {
         dosieroMock.document.addEventListener(Events.FILES_LOADED, spyLoad);
 
         const connector = new Connector(dosieroMock, "https://localhost/");
-        connector.loadFiles("local", "/");
+        const pending = connector.loadFiles("local", "/");
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect(xhrMock.open).toHaveBeenCalledWith(
             "GET",
@@ -112,7 +114,7 @@ describe("ConnectorFiles", () => {
         expect(spyLoad.mock.calls[0][0].detail).toEqual(expectFiles);
     });
 
-    it("should force reload files", () => {
+    it("should force reload files", async () => {
         const expectFiles = [
                 {
                     name: "file1.txt",
@@ -128,8 +130,9 @@ describe("ConnectorFiles", () => {
             xhrMock = createXHRMock(JSON.stringify({files: expectFiles})),
             dosieroMock = createDosieroMock(),
             connector = new Connector(dosieroMock, "https://localhost/");
-        connector.loadFiles("local", "/", true);
+        const pending = connector.loadFiles("local", "/", true);
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect(xhrMock.open).toHaveBeenCalledWith(
             "GET",

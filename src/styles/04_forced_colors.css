@@ -1,12 +1,6 @@
-/* Windows high contrast and friends. The user agent replaces every colour with the user's own
- * palette, so the job here is only to make sure nothing ends up invisible.
- *
- * Icons need saying explicitly: they are painted with background-color through a mask, and a
- * forced background is not guaranteed to contrast with the forced text around it. CanvasText is
- * the palette entry that does.
- *
- * Not available on the whole browser baseline - Firefox 89 and Safari 16.4 - but on older ones
- * the system keywords simply degrade to the hex fallbacks, which is a legible state. */
+/* The user agent replaces every colour with the user's palette, so the job here is only to keep
+ * nothing invisible. Icons need saying explicitly: they are painted with background-color through
+ * a mask, which a forced background is not guaranteed to contrast with. */
 
 @media (forced-colors: active) {
     .dsr-header .dsr-icon,

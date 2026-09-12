@@ -9,7 +9,7 @@ export default class DialogConfirm extends Dialog {
         this.header.innerText = this.app.translate("headerMessage");
 
         for (const message of messages) {
-            const holder = document.createElement("p");
+            const holder = this.app.document.createElement("p");
             holder.innerHTML = message.toString();
             this.panelBody.appendChild(holder);
         }

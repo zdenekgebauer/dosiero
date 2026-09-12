@@ -13,6 +13,9 @@ describe("BoxFiles", () => {
         currentStorage(): string {
             return "local";
         },
+        currentStorageInfo(): null {
+            return null;
+        },
         currentPath(): string {
             return "";
         },
@@ -301,6 +304,23 @@ describe("BoxFiles", () => {
 
         expect(handlerFolder).toHaveBeenCalled();
         expect(handlerFolder.mock.calls[0][0].detail.storage).toEqual(dosieroMock.currentStorage());
-        expect(handlerFolder.mock.calls[0][0].detail.path).toEqual(dosieroMock.currentPath() + folder.name);
+        expect(handlerFolder.mock.calls[0][0].detail.path).toEqual("folder");
+    });
+
+    it("must trigger event with path separated from the current folder on dblclick event", () => {
+        const subFolderMock: Dosiero = <Dosiero>{...dosieroMock, currentPath: () => "documents/2026"};
+        const div = document.createElement("div") as HTMLElement;
+        new BoxFiles(subFolderMock, div, BoxFiles.MODE_FILES_TILES);
+
+        const folder = new FileData("folder", "https://example.com/folder/", FileData.TYPE_DIR);
+        subFolderMock.document.dispatchEvent(new CustomEvent(Events.FILES_LOADED, {detail: [folder]}));
+
+        const handlerFolder = jest.fn();
+        subFolderMock.document.addEventListener(Events.FOLDER_SELECT, handlerFolder);
+
+        div.querySelector('[data-file="' + folder.name + '"]')!.dispatchEvent(new MouseEvent("dblclick"));
+
+        expect(handlerFolder).toHaveBeenCalled();
+        expect(handlerFolder.mock.calls[0][0].detail.path).toEqual("documents/2026/folder");
     });
 });

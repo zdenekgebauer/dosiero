@@ -3,15 +3,25 @@ import {Dosiero} from "./Dosiero";
 
 export default class Dialog {
     protected app: Dosiero;
-    protected header: HTMLElement = document.createElement("header");
-    protected panelBody: HTMLElement = document.createElement("main");
-    protected panelFooter: HTMLElement = document.createElement("footer");
-    protected buttonClose: HTMLButtonElement = document.createElement("button");
-    private background: HTMLDivElement = document.createElement("div");
-    protected dialog: HTMLDivElement = document.createElement("div");
+
+    /* created in the constructor: a field initializer runs before `app` is assigned */
+    protected header: HTMLElement;
+    protected panelBody: HTMLElement;
+    protected panelFooter: HTMLElement;
+    protected buttonClose: HTMLButtonElement;
+    private background: HTMLDivElement;
+    protected dialog: HTMLDivElement;
 
     constructor(app: Dosiero) {
         this.app = app;
+
+        this.header = app.document.createElement("header");
+        this.panelBody = app.document.createElement("main");
+        this.panelFooter = app.document.createElement("footer");
+        this.buttonClose = app.document.createElement("button");
+        this.background = app.document.createElement("div");
+        this.dialog = app.document.createElement("div");
+
         this.background.classList.add(CssSelectors.DIALOG_OVERLAY);
         this.dialog.classList.add(CssSelectors.DIALOG);
         this.header.classList.add(CssSelectors.DIALOG_HEADER);

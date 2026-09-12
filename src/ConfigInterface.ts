@@ -6,30 +6,16 @@ export default interface ConfigInterface {
     endpoint: string;
     iframe: HTMLIFrameElement | null;
 
-    /**
-     * Base the shipped theme is resolved against, e.g. `/vendor/dosiero/`. Defaults to empty,
-     * which resolves it relative to the host page. Ignored when `theme` is set.
-     */
+    /** Base the shipped theme is resolved against, e.g. `/vendor/dosiero/`. Ignored when `theme` is set. */
     assetsUrl?: string;
 
-    /**
-     * Url of the stylesheet to use instead of the shipped `themes/default.min.css`. Themes differ
-     * in layout as well as palette, so this replaces the whole thing; `styles` and `stylesheets`
-     * still come after it and can adjust whichever one is in use.
-     */
+    /** Replaces the shipped `themes/default.min.css` outright; `stylesheets` and `styles` still follow it. */
     theme: string;
 
-    /**
-     * Which token set to use. `auto` (the default) reads the host system and falls back to
-     * `linux`, the neutral set, when it cannot tell.
-     */
+    /** Token set to use; `auto` reads the host system and falls back to the neutral `linux` set. */
     os?: "auto" | "win" | "mac" | "linux";
 
-    /**
-     * Overrides the colour scheme of the user agent. Needed inside an iframe, where
-     * `prefers-color-scheme` follows the operating system rather than the host page, so an
-     * application with its own dark-mode switch would otherwise disagree with the manager.
-     */
+    /** Needed inside an iframe: `prefers-color-scheme` there follows the system, not the host page. */
     colorScheme?: "auto" | "light" | "dark";
 
     /** CSS inserted after every supplied layer, so it wins without `!important`. */
@@ -37,6 +23,13 @@ export default interface ConfigInterface {
 
     /** Stylesheet urls inserted after every supplied layer, in the given order. */
     stylesheets?: string[];
+
+    /**
+     * Sends cookies and basic auth to an endpoint on another origin. Off by default, because a
+     * browser attaches neither to a cross-origin request without it - and the endpoint has to name
+     * that origin in return, a wildcard is refused for credentialed requests.
+     */
+    withCredentials?: boolean;
 
     windowWidth: number | null;
     windowHeight: number | null;

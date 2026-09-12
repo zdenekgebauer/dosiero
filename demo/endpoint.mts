@@ -11,6 +11,10 @@ import type {ApiFile, ApiFolder, ApiResponse, ApiStorage} from "../src/ApiRespon
 
 const ENDPOINT_PATH = "/demo/endpoint";
 
+// deliberately smaller than the library default, so the dialog has something to show and reject
+const MAX_FILE_SIZE = 512 * 1024;
+const ALLOWED_EXTENSIONS = ["gif", "jpg", "jpeg", "png", "webp", "pdf", "txt", "md"];
+
 interface DemoNode {
     children: DemoNode[] | null;
     height: number | null;
@@ -224,7 +228,13 @@ function clone(node: DemoNode): DemoNode {
 }
 
 function toApiStorage(storage: DemoStorage): ApiStorage {
-    return {name: storage.name, read_only: storage.read_only, folders: toApiFolders(storage.tree, "")};
+    return {
+        name: storage.name,
+        read_only: storage.read_only,
+        max_file_size: MAX_FILE_SIZE,
+        allowed_extensions: ALLOWED_EXTENSIONS,
+        folders: toApiFolders(storage.tree, ""),
+    };
 }
 
 function toApiFolders(nodes: DemoNode[], prefix: string): ApiFolder[] {

@@ -8,13 +8,19 @@ export default class BoxFolders {
     private readonly box: HTMLElement;
     private readonly app: Dosiero;
 
+    /* one list for both directions, so an added event cannot be forgotten in destroy() */
+    private static readonly EVENTS = [Events.STORAGES_ALL_LOADED, Events.STORAGE_SINGLE_LOADED, Events.FOLDER_SELECT];
+
     constructor(app: Dosiero, box: HTMLElement) {
         this.app = app;
         this.box = box;
         this.box.classList.add(CssSelectors.FOLDERS);
-        this.app.document.addEventListener(Events.STORAGES_ALL_LOADED, this);
-        this.app.document.addEventListener(Events.STORAGE_SINGLE_LOADED, this);
-        this.app.document.addEventListener(Events.FOLDER_SELECT, this);
+        BoxFolders.EVENTS.forEach((event) => this.app.document.addEventListener(event, this));
+    }
+
+    /** Releases the listeners this box put on the manager's document. See Dosiero.destroy(). */
+    public destroy() {
+        BoxFolders.EVENTS.forEach((event) => this.app.document.removeEventListener(event, this));
     }
 
     public handleEvent(event: CustomEvent) {
@@ -53,8 +59,20 @@ export default class BoxFolders {
         }
     }
 
+    /* a storage name reaches this untouched - a quote or a bracket in it breaks a selector built by
+       concatenation, and the name is not held to the rules new items are validated against */
+    private storageRoot(storage: string): HTMLUListElement | null {
+        const roots = this.box.querySelectorAll<HTMLUListElement>("[data-storage]");
+        for (let i = 0; i < roots.length; i++) {
+            if (roots[i].dataset.storage === storage) {
+                return roots[i];
+            }
+        }
+        return null;
+    }
+
     private refreshTree(storage: Storage) {
-        const ulRoot = this.box.querySelector('[data-storage="' + storage.name + '"]') as HTMLUListElement,
+        const ulRoot = this.storageRoot(storage.name),
             liRoot = this.app.document.createElement("li");
         liRoot.dataset.path = "";
         liRoot.appendChild(
@@ -132,11 +150,16 @@ export default class BoxFolders {
         this.box.querySelectorAll<HTMLLIElement>("." + CssSelectors.ACTIVE).forEach((element) => {
             element.classList.remove(CssSelectors.ACTIVE);
         });
-        const selected = this.box.querySelector<HTMLLIElement>(
-            '[data-storage="' + storage + '"] [data-path="' + path + '"]',
-        );
-        if (selected) {
-            selected.classList.add(CssSelectors.ACTIVE);
+        const root = this.storageRoot(storage);
+        if (root === null) {
+            return;
+        }
+        const candidates = root.querySelectorAll<HTMLLIElement>("[data-path]");
+        for (let i = 0; i < candidates.length; i++) {
+            if (candidates[i].dataset.path === path) {
+                candidates[i].classList.add(CssSelectors.ACTIVE);
+                return;
+            }
         }
     }
 }

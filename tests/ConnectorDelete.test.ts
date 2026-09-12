@@ -46,7 +46,7 @@ describe("ConnectorDelete", () => {
         expect(spyError).toHaveBeenCalled();
     });
 
-    it("should trigger event invalid request", () => {
+    it("should trigger event invalid request", async () => {
         const xhrMock = createXHRMock(JSON.stringify({msg: "invalid request"}), 400),
             dosieroMock = createDosieroMock(),
             spyError = jest.fn();
@@ -55,15 +55,16 @@ describe("ConnectorDelete", () => {
         const connector = new Connector(dosieroMock, "https://localhost/"),
             file = new FileData("file.txt", "https://localhost/files/file.txt", FileData.TYPE_FILE);
 
-        connector.delete("local", "/", [file]).catch(() => {});
+        const pending = connector.delete("local", "/", [file]).catch(() => {});
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect.assertions(2);
         expect(spyError).toHaveBeenCalled();
         expect(spyError.mock.calls[0][0].detail).toEqual("invalid request");
     });
 
-    it("should trigger event after delete file", () => {
+    it("should trigger event after delete file", async () => {
         const expectFiles = [
                 {
                     name: "file1.txt",
@@ -101,8 +102,9 @@ describe("ConnectorDelete", () => {
         const connector = new Connector(dosieroMock, "https://localhost/"),
             file = new FileData("file.txt", "https://localhost/files/file.txt", FileData.TYPE_FILE);
 
-        connector.delete("local", "/", [file]);
+        const pending = connector.delete("local", "/", [file]);
         (xhrMock.onreadystatechange as EventListener)(new Event(""));
+        await pending;
 
         expect(xhrMock.open).toHaveBeenCalledWith(
             "POST",
@@ -115,6 +117,6 @@ describe("ConnectorDelete", () => {
         expect(spyLoad).toHaveBeenCalled();
         expect(spyLoad.mock.calls[0][0].detail).toEqual(expectFiles);
         expect(spyLoadStorage).toHaveBeenCalled();
-        expect(spyLoadStorage.mock.calls[0][0].detail).toEqual(expectStorage);
+        expect(spyLoadStorage.mock.calls[0][0].detail).toMatchObject(expectStorage);
     });
 });
