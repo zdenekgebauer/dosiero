@@ -26,6 +26,7 @@ describe("DosieroIframe", () => {
             send: jest.fn(),
             onreadystatechange: jest.fn(),
             setRequestHeader: jest.fn(),
+            abort: jest.fn(),
             readyState: 4,
             status: 200,
             response: "{}",
@@ -37,7 +38,8 @@ describe("DosieroIframe", () => {
         window.XMLHttpRequest = oldXMLHttpRequest;
     });
 
-    beforeAll(() => {
+    /* a fresh iframe per test, not one for the whole file due CI */
+    beforeEach(() => {
         document.body.innerHTML = "<iframe></iframe>";
 
         iframeTest = document.querySelector("iframe") as HTMLIFrameElement;
