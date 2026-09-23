@@ -130,19 +130,35 @@ describe("DosieroIframe", () => {
         expect(iframeDocument.title).toEqual("");
     });
 
-    it("must pass selected files", () => {
-        const mockSelectCallback = jest.fn();
+    it("must pass selected files and stay open", () => {
+        const mockSelectCallback = jest.fn(),
+            mockCloseCallback = jest.fn();
 
         const clonedConfig = {...configDosiero};
         clonedConfig.onSelectFile = mockSelectCallback;
+        clonedConfig.onClose = mockCloseCallback;
 
         new Dosiero(clonedConfig).open();
         iframeDocument.querySelector('[data-action="select"]')!.dispatchEvent(new MouseEvent("click"));
 
         expect(mockSelectCallback.mock.calls.length).toBe(1);
         expect(mockSelectCallback.mock.calls[0][0]).toEqual([]);
-        expect(iframeDocument.body.textContent).toEqual("");
-        expect(iframeDocument.title).toEqual("");
+        expect(mockCloseCallback).not.toHaveBeenCalled();
+        expect(iframeDocument.querySelector('[data-action="select"]')).toBeTruthy();
+    });
+
+    it("must pass confirmed file and stay open", () => {
+        const mockSelectCallback = jest.fn();
+
+        const clonedConfig = {...configDosiero};
+        clonedConfig.onSelectFile = mockSelectCallback;
+
+        const dosiero = new Dosiero(clonedConfig).open(),
+            file = new FileData("dummy.pdf", "http://dummy.pdf", FileData.TYPE_FILE);
+        dosiero.document.dispatchEvent(new CustomEvent(Events.FILE_SELECT, {detail: {files: [file], confirmed: true}}));
+
+        expect(mockSelectCallback).toHaveBeenCalledWith([file]);
+        expect(iframeDocument.querySelector('[data-action="select"]')).toBeTruthy();
     });
 
     it("must trigger event about file mode", () => {

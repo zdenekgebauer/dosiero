@@ -44,8 +44,9 @@ again.
 **In `mode: "iframe"` the manager draws no Close button** — it has no window to close, and pressing
 one would leave an empty rectangle on your page. The page that embeds it decides how the user backs
 out, and calls `close()` to do it: that empties the iframe, releases the listeners and invokes your
-`onClose` callback. In `mode: "window"` the button is there, because closing its own popup is
-something the manager can do.
+`onClose` callback. Selecting a file does not close it either: `onSelectFile` receives the files and
+the manager stays open. In `mode: "window"` the button is there, because closing its own popup is
+something the manager can do, and the popup also closes after a file is selected.
 
 The split matters in `mode: "window"`: `open()` calls `window.open()`, which a browser only allows
 as a reaction to a user gesture. `await import(…)` inside the click handler no longer counts as
@@ -73,15 +74,22 @@ stylesheet is then fetched from the same CDN, next to the script, so no path is 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@zdenekgebauer/dosiero"></script>
 <script src="https://unpkg.com/@zdenekgebauer/dosiero"></script>
-<script type="module" src="https://cdn.skypack.dev/@zdenekgebauer/dosiero"></script>
 ```
 
 ```js
 new dosiero.Dosiero({mode: "iframe", iframe: document.getElementById("fm"), endpoint: "/dosiero/"}).open();
 ```
 
+For an ES module instead of the global, jsDelivr serves one from the same package:
+
+```html
+<script type="module">
+    import {Dosiero} from "https://cdn.jsdelivr.net/npm/@zdenekgebauer/dosiero/+esm";
+</script>
+```
+
 **Pin the version in production.** Each of those URLs follows the newest release, so a major
-version would arrive unannounced — write `@zdenekgebauer/dosiero@1.0.0` instead.
+version would arrive unannounced — write `@zdenekgebauer/dosiero@1.0.1` instead.
 
 ## Languages
 

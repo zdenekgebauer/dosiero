@@ -620,7 +620,9 @@ class Dosiero {
         if (typeof this.options.onSelectFile === "function") {
             this.options.onSelectFile(this.selectedFiles);
         }
-        this.close();
+        if (this.options.mode === Dosiero.MODE_WINDOW) {
+            this.close();
+        }
     }
 
     /* closing an iframe instance replaces the <html> element but not the Document, so without this

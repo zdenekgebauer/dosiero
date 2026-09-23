@@ -3,6 +3,18 @@
 Notable changes per release. Versioning follows [semver](https://semver.org/); what counts as a
 breaking change for CSS token and class names is stated in [README](README.md#how-these-names-may-change).
 
+## [1.0.1] — 2026-09-23
+
+### Fixed
+
+- **Selecting a file no longer empties an embedded manager.** In `mode: "iframe"` the select button
+  and a double click on a file called `close()`, so the host page was left with a blank
+  iframe after every `onSelectFile` — for example after opening the selected file in a new tab. The
+  manager now stays open; closing it remains the host page's call through `close()`. `mode: "window"`
+  still closes its popup after a selection. As a consequence, `onClose` no longer fires after a
+  selection in `mode: "iframe"` — a host page that hid its own dialog there should do so in
+  `onSelectFile`.
+
 ## [1.0.0] — 2026-09-13
 
 Appearance becomes a public interface: the manager imitates the host operating system by default
